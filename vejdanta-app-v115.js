@@ -1,0 +1,244 @@
+'use strict';
+const {DATA,CHECKLISTS,GUIDES,DEEP_NOTES,ITEMS,RELATIONS,DATA_VERSION,DATA_ISSUES,REFERENCE_LIBRARY,CONTENT_METADATA,QUALITY_REPORT}=window.VEJDANTA_DB || {DATA:[],CHECKLISTS:[],GUIDES:{},DEEP_NOTES:{},ITEMS:[],RELATIONS:{},REFERENCE_LIBRARY:{},CONTENT_METADATA:{},QUALITY_REPORT:{total:0,pending:0,withBackgroundSources:0,withManufacturerIfu:0,withDeepNotes:0,withGuides:0,warnings:['ไม่พบข้อมูลหลัก']},DATA_VERSION:'missing',DATA_ISSUES:['ไม่พบข้อมูลหลัก']};
+// v1.1: non-mutating catalog index and pagination; preserve stable IDs in original DATA.
+const CATALOG_PAGE_SIZE=12;
+let catalogPage=0;
+let catalogWarnings=[];
+const catalogIds=new Set();
+for (const entry of DATA){
+ if(!entry||typeof entry.id!=='string'||!entry.id.trim()){catalogWarnings.push('พบรายการไม่มีรหัสเครื่องมือ');continue;}
+ if(catalogIds.has(entry.id))catalogWarnings.push('รหัสเครื่องมือซ้ำ: '+entry.id);
+ catalogIds.add(entry.id);
+ if(!entry.en||!entry.th||!Array.isArray(entry.cats))catalogWarnings.push('ข้อมูลพื้นฐานไม่ครบ: '+entry.id);
+}
+function catalogSlice(rows){const pages=Math.max(1,Math.ceil(rows.length/CATALOG_PAGE_SIZE));catalogPage=Math.max(0,Math.min(pages-1,catalogPage));return rows.slice(catalogPage*CATALOG_PAGE_SIZE,(catalogPage+1)*CATALOG_PAGE_SIZE)}
+function catalogPager(count){const pages=Math.ceil(count/CATALOG_PAGE_SIZE);if(pages<=1)return '';return `<div class="catalog-pager" role="navigation" aria-label="เปลี่ยนหน้าสารานุกรม"><button class="btn white small" data-act="catalog-page" data-step="-1" ${catalogPage===0?'disabled':''}>← ก่อนหน้า</button><span class="catalog-page-count">หน้า ${catalogPage+1} / ${pages}</span><button class="btn white small" data-act="catalog-page" data-step="1" ${catalogPage===pages-1?'disabled':''}>ถัดไป →</button></div>`}
+// Keep viewport position when paging the catalog, without changing other navigation behavior.
+function turnCatalogPage(step){
+ const previousScrollY=window.scrollY||document.documentElement.scrollTop||0;
+ catalogPage+=step;
+ render();
+ requestAnimationFrame(()=>requestAnimationFrame(()=>window.scrollTo({top:previousScrollY,behavior:'instant'})));
+}
+
+// v1.1.5 educational catalog quality dashboard: computed observations, NOT clinical certification.
+let qualityFilter='all';
+let priorityFilter='all';
+let priorityOrder='priority';
+function qualityFlags(d){
+ const meta=CONTENT_METADATA[d.id]||{};
+ const basic=Boolean(d.id&&d.en&&d.th&&Array.isArray(d.cats)&&d.cats.length&&d.desc&&d.check&&d.safety);
+ const examplePhoto=Boolean(PHOTOS[d.id]); // Known example reference only; loading and correct type are NOT verified.
+ const refs=Array.isArray(meta.referenceIds)?meta.referenceIds.filter(id=>Boolean(REFERENCE_LIBRARY[id])):[];
+ const ifu=meta.manufacturerIfuVerified===true;
+ // A self-entered review-log does not certify content. The catalog is explicitly pending expert verification.
+ const reviewed=meta.reviewStatus==='expert_verified'&&Boolean(meta.reviewedBy&&meta.reviewedAt);
+ return {basic,examplePhoto,refs,ifu,reviewed};
+}
+// v1.1.5 - editorial work queue. Heuristic for what to REVIEW, never medical risk / approval.
+function qualityWork(d){
+ const q=qualityFlags(d), missing=[];
+ if(!q.basic)missing.push('เติมข้อมูลพื้นฐานและตรวจสอบความหมาย');
+ if(!q.refs.length)missing.push('หาแหล่งอ้างอิงที่ตรวจสอบได้');
+ if(!q.examplePhoto)missing.push('จัดหาภาพตัวอย่างและยืนยันว่าเป็นชนิดที่ถูกต้อง');
+ if(!q.ifu)missing.push('ตรวจว่ามีคู่มือผู้ผลิตเฉพาะผลิตภัณฑ์หรือไม่ (หากเกี่ยวข้อง)');
+ if(!q.reviewed)missing.push('ส่งให้ผู้เชี่ยวชาญตรวจทานตามกระบวนการจริง');
+ // A missing generic reference or essential field blocks editorial readiness.
+ const level=(!q.basic||!q.refs.length)?'high':(!q.examplePhoto||!q.reviewed)?'medium':'low';
+ return {level,missing,rank:{high:0,medium:1,low:2}[level]};
+}
+function workBadge(level){
+ return `<span class="work-badge work-${level}">${level==='high'?'ควรเริ่มก่อน':level==='medium'?'ติดตามต่อ':'ตรวจความครบถ้วน'}</span>`;
+}
+function qualityWorkSummary(){
+ const all=DATA.map(qualityWork);
+ return {high:all.filter(x=>x.level==='high').length,medium:all.filter(x=>x.level==='medium').length,low:all.filter(x=>x.level==='low').length};
+}
+function qualityCounts(){const rows=DATA.map(qualityFlags);return {total:DATA.length,basic:rows.filter(x=>x.basic).length,photo:rows.filter(x=>x.examplePhoto).length,refs:rows.filter(x=>x.refs.length).length,ifu:rows.filter(x=>x.ifu).length,reviewed:rows.filter(x=>x.reviewed).length}}
+function qualityMatches(d){const q=qualityFlags(d);return qualityFilter==='all'||qualityFilter==='no-photo'&&!q.examplePhoto||qualityFilter==='no-refs'&&!q.refs.length||qualityFilter==='no-ifu'&&!q.ifu||qualityFilter==='pending'&&!q.reviewed||qualityFilter==='basic-incomplete'&&!q.basic;}
+function qualityItem(d){const q=qualityFlags(d),w=qualityWork(d);return `<div class="quality-item"><div class="quality-item-head"><strong>${esc(d.en)}</strong><span>${esc(d.th)}</span>${workBadge(w.level)}</div><div class="quality-flags"><span class="${q.basic?'q-ok':'q-missing'}">${q.basic?'✓':'!'} ข้อมูลพื้นฐาน</span><span class="${q.examplePhoto?'q-note':'q-missing'}">${q.examplePhoto?'◐ ภาพตัวอย่าง':'! ยังไม่มีภาพตัวอย่าง'}</span><span class="${q.refs.length?'q-note':'q-missing'}">${q.refs.length?'◐ อ้างอิงทั่วไป':'! ยังไม่มีอ้างอิง'}</span><span class="${q.ifu?'q-ok':'q-missing'}">${q.ifu?'✓ มี IFU ยืนยัน':'! ยังไม่มี IFU ยืนยัน'}</span><span class="${q.reviewed?'q-ok':'q-missing'}">${q.reviewed?'✓ ตรวจสอบโดยผู้เชี่ยวชาญ':'! รอตรวจทาน'}</span></div><div class="work-actions"><strong>งานที่ควรตรวจต่อ</strong><ul>${w.missing.map(x=>`<li>${esc(x)}</li>`).join('')||'<li>ตรวจสอบการอัปเดตเอกสารล่าสุด</li>'}</ul></div><button class="btn white small" data-act="detail" data-id="${esc(d.id)}">เปิดรายละเอียด →</button></div>`}
+function qualityPanel(d){const q=qualityFlags(d);return `<section class="card quality-detail"><div class="sectiontitle">🛡️ รายงานความครบถ้วนของรายการ</div><p class="subtle">สถานะเป็นการตรวจช่องข้อมูลในเดโมเท่านั้น ไม่ใช่การรับรองความถูกต้องทางคลินิก</p><div class="quality-flags"><span class="${q.basic?'q-ok':'q-missing'}">${q.basic?'✓ ข้อมูลพื้นฐานมีครบ':'! ข้อมูลพื้นฐานยังไม่ครบ'}</span><span class="${q.examplePhoto?'q-note':'q-missing'}">${q.examplePhoto?'◐ ลงทะเบียนภาพตัวอย่าง (ยังไม่ยืนยันภาพที่โหลด)':'! ยังไม่มีภาพตัวอย่าง'}</span><span class="${q.refs.length?'q-note':'q-missing'}">${q.refs.length?'◐ มีอ้างอิงทั่วไป '+q.refs.length+' แห่ง':'! ยังไม่มีอ้างอิง'}</span><span class="${q.ifu?'q-ok':'q-missing'}">${q.ifu?'✓ IFU ได้รับการยืนยัน':'! ไม่มี IFU เฉพาะรุ่นที่ยืนยันแล้ว'}</span><span class="${q.reviewed?'q-ok':'q-missing'}">${q.reviewed?'✓ สถานะผู้เชี่ยวชาญยืนยัน':'! รอผู้เชี่ยวชาญตรวจทาน'}</span></div><button class="btn white small" data-act="go" data-id="quality">📋 เปิดศูนย์ตรวจคุณภาพ</button></section><section id="v115-reference-slot" data-tool-id="${esc(d.id)}"></section>`}
+function qualityPage(){
+ const counts=qualityCounts(),work=qualityWorkSummary();
+ const filters=[['all','ทั้งหมด'],['no-photo','ขาดภาพตัวอย่าง'],['no-refs','ขาดอ้างอิง'],['no-ifu','ขาด IFU'],['pending','รอตรวจทาน'],['basic-incomplete','ข้อมูลพื้นฐานไม่ครบ']];
+ const levels=[['all','ทุกลำดับ'],['high','ควรเริ่มก่อน'],['medium','ติดตามต่อ'],['low','ตรวจความครบถ้วน']];
+ const rows=DATA.filter(d=>qualityMatches(d)&&(priorityFilter==='all'||qualityWork(d).level===priorityFilter))
+  .sort((a,b)=>priorityOrder==='name'?a.en.localeCompare(b.en,'en'):(qualityWork(a).rank-qualityWork(b).rank)||a.en.localeCompare(b.en,'en'));
+ return `<div class="topline"><button class="back" data-act="go" data-id="profile">← โปรไฟล์</button></div>${heading('🛡️ ศูนย์ตรวจคุณภาพสารานุกรม')}
+ <p class="subtle">แสดงข้อมูลจากฐานสารานุกรมปัจจุบัน ${DATA.length} รายการ ไม่มีการเปลี่ยนสถานะรับรองหรือส่งข้อมูลออกจากเครื่อง</p>
+ <div class="quality-summary"><div><strong>${counts.total}</strong><small>ทั้งหมด</small></div><div><strong>${counts.basic}</strong><small>ข้อมูลพื้นฐานครบ</small></div><div><strong>${counts.photo}</strong><small>มีภาพตัวอย่างลงทะเบียน</small></div><div><strong>${counts.refs}</strong><small>มีอ้างอิงทั่วไป</small></div><div><strong>${counts.ifu}</strong><small>IFU ยืนยันแล้ว</small></div><div><strong>${counts.reviewed}</strong><small>ตรวจทานยืนยันแล้ว</small></div></div>
+ <div class="work-queue-heading"><h3>📋 ลำดับงานปรับปรุงข้อมูล</h3><p class="subtle">เป็นลำดับเพื่อจัดงานบรรณาธิการ ไม่ใช่คะแนนความปลอดภัย การจัดระดับความเสี่ยงทางคลินิก หรือการรับรองผู้เชี่ยวชาญ</p></div>
+ <div class="work-summary"><div class="work-high"><strong>${work.high}</strong><small>ควรเริ่มก่อน</small></div><div class="work-medium"><strong>${work.medium}</strong><small>ติดตามต่อ</small></div><div class="work-low"><strong>${work.low}</strong><small>ตรวจความครบถ้วน</small></div></div>
+ <div class="info warn">⚠️ ภาพตัวอย่างอาจยังโหลดไม่ได้หรือไม่ตรงรุ่น; แหล่งอ้างอิงทั่วไปไม่ใช่ IFU; ไม่มีการยืนยันตัวตนผู้เชี่ยวชาญจากชื่อที่ผู้ใช้กรอก และ IFU เฉพาะรุ่นต้องพิจารณาว่าเกี่ยวข้องกับเครื่องมือรายการนั้นหรือไม่</div>
+ <label class="fieldlabel" for="work-priority-filter">เลือกลำดับงาน</label><div class="work-filter"><select id="work-priority-filter" class="field" aria-label="เลือกลำดับงาน">${levels.map(([v,label])=>`<option value="${v}" ${priorityFilter===v?'selected':''}>${label}</option>`).join('')}</select><select id="work-sort" class="field" aria-label="เรียงลำดับรายการ"><option value="priority" ${priorityOrder==='priority'?'selected':''}>เรียงตามความสำคัญ</option><option value="name" ${priorityOrder==='name'?'selected':''}>เรียงตามชื่อ A–Z</option></select></div>
+ <div class="quality-filter" role="group" aria-label="กรองรายการตามสถานะ">${filters.map(([v,label])=>`<button type="button" class="btn ${qualityFilter===v?'':'white'} small" data-act="quality-filter" data-id="${v}" aria-pressed="${qualityFilter===v}">${label}</button>`).join('')}</div>
+ <p class="subtle" id="quality-count">พบ ${rows.length} จาก ${counts.total} รายการ</p><div class="quality-list">${rows.map(qualityItem).join('')||'<div class="empty">ไม่พบรายการที่เข้าเงื่อนไขนี้</div>'}</div>
+ <p class="subtle">ข้อมูลที่ขาดควรอ้างอิงเอกสารผลิตภัณฑ์จริง และตรวจทานโดยบุคลากรที่มีคุณสมบัติเหมาะสมก่อนใช้งาน</p>`;
+}
+
+const CATS=[
+['examination','🪞','ตรวจวินิจฉัย','Examination'],['restorative','🦷','อุดฟัน','Restorative'],['extraction','🗜️','ถอนฟัน','Extraction'],['surgery','⚕️','ผ่าฟันคุดและศัลยกรรม','Oral Surgery'],['endo','🔬','รักษารากฟัน','Endodontics'],['perio','🪥','ปริทันต์และขูดหินปูน','Periodontics'],['ortho','😁','จัดฟัน','Orthodontics'],['pros','👑','ฟันปลอมและครอบฟัน','Prosthodontics'],['implant','🔩','รากฟันเทียม','Implantology'],['pediatric','🧸','ทันตกรรมเด็ก','Pediatric Dentistry'],['esthetic','✨','ทันตกรรมเพื่อความงาม','Esthetic Dentistry'],['imaging','🩻','เอกซเรย์และสแกน','Dental Imaging'],['rotary','⚙️','Handpiece และ Bur','Rotary Instruments'],['materials','🧪','วัสดุทันตกรรม','Dental Materials'],['infection','🛡️','ควบคุมการติดเชื้อ','Infection Control'],['equipment','🪑','อุปกรณ์ประจำยูนิต','Dental Equipment']];
+// ข้อมูลเพื่อการเรียนรู้เบื้องต้น ไม่ใช่คู่มือหัตถการหรือฐานข้อมูลรุ่นผู้ผลิตที่ผ่านการรับรอง
+// DATA maintained in the separate vejdanta-data-v05.js file.
+
+// v0.5: educational example preparation lists, NOT verified clinic protocols.
+// Local checklist state intentionally not persisted: no patient-specific workflow should be stored.
+const SOURCES=[
+{label:'CDC · Standard Precautions',url:'https://www.cdc.gov/dental-infection-control/hcp/summary/standard-precautions.html'},
+{label:'CDC · Sterilization and Disinfection',url:'https://www.cdc.gov/dental-infection-control/hcp/summary/sterilization-disinfection.html'},
+{label:'AAE · Dental Dams (via AAE guidelines index)',url:'https://www.aae.org/specialty/clinical-resources/guidelines-position-statements/'}
+];
+// CHECKLISTS maintained in the separate vejdanta-data-v05.js file.
+let selectedChecklist='exam';let checklistMarks={};
+function checklistPage(){const chosen=CHECKLISTS.find(x=>x.id===selectedChecklist)||CHECKLISTS[0];const done=checklistMarks[chosen.id]||[];return `<div class="topline"><button class="back" data-act="go" data-id="home">‹ กลับหน้าแรก</button></div>${heading('🧰 เช็กลิสต์เตรียมเครื่องมือ')}<p class="subtle">เลือกงานที่ต้องการทบทวน (ตัวอย่างเพื่อการเรียนรู้ ไม่ใช่คำสั่งปฏิบัติทางคลินิก)</p><div class="check-grid">${CHECKLISTS.map(c=>`<button class="check-option ${c.id===chosen.id?'selected':''}" data-act="checkpick" data-id="${c.id}"><strong>${c.icon} ${esc(c.name)}</strong><br><span class="subtle">${esc(c.desc)}</span></button>`).join('')}</div><div class="card"><div class="sectiontitle">${chosen.icon} ${esc(chosen.name)}</div><span class="review-chip">รอคลินิกตรวจทาน · ตัวอย่างเพื่อการศึกษา</span><p class="subtle">ทำเครื่องหมายในหน้านี้เพื่อฝึกทบทวนเท่านั้น ไม่ใช่บันทึกผู้ป่วยหรือหลักฐานความพร้อมทางคลินิก</p><div class="subtle" id="progressText">ทำเครื่องหมายแล้ว ${done.length} / ${chosen.tasks.length}</div>${chosen.tasks.map((t,i)=>`<label class="check-box"><input type="checkbox" data-check="${chosen.id}" data-step="${i}" ${done.includes(i)?'checked':''}><span>${esc(t)}</span></label>`).join('')}<div class="actions" style="margin-top:14px"><button class="btn white" data-act="clearcheck">ล้างเครื่องหมาย</button><button class="btn ghost" data-act="go" data-id="library">เปิดสารานุกรม</button></div><div class="info warn">⚠️ รายการนี้เป็นเพียงแม่แบบสำหรับฝึกทบทวน ต้องใช้คำสั่งทันตแพทย์ แนวทางสถานพยาบาล และ IFU ของรุ่นเครื่องมือจริงเป็นหลัก ไม่บันทึกข้อมูลผู้ป่วยหรือข้อมูลส่วนบุคคลในหน้านี้</div></div><div class="card"><div class="sectiontitle">📚 แหล่งอ้างอิงทั่วไป</div><ul class="reference-list">${SOURCES.map(r=>`<li><a href="${r.url}" target="_blank" rel="noopener noreferrer">${esc(r.label)} ↗</a></li>`).join('')}</ul><p class="subtle">อ้างอิงหลักการควบคุมการติดเชื้อและการแยกฟันเท่านั้น ส่วนรายการแต่ละงานยังรอผู้เชี่ยวชาญและคลินิกตรวจทาน</p></div>`}
+// เก็บข้อมูลเดิมของ v0.1 ไว้เพื่อไม่ให้รายการโปรดหรือชื่อคลินิกหาย
+
+// รายการเสริมและคำแนะนำจาก v0.2.8 รวมกับสารานุกรมหน้าเดิม
+// ITEMS are in vejdanta-data-v071.js
+
+// GUIDES maintained in the separate vejdanta-data-v05.js file.
+const LOCAL_PHOTOS={round:"round-bur.jpg",kfile:"k-file.jpg",hfile:"h-file.jpg"};
+const PHOTOS={
+round:{file:'Round bur head bur.jpg',hash:'06213a46ae698f535eb7caa7ce09fc97',note:'หัวกรอทรงกลม',quality:'specific'},
+fissure:{file:'Diamond burs.jpg',hash:'b96af70fb13b7fc9eb1982b9211de216',note:'ภาพกลุ่มหัวกรอเพชร ไม่ใช่ภาพ Fissure Bur ที่ยืนยันรุ่นแล้ว',quality:'group'},
+flame:{file:'Diamond burs.jpg',hash:'b96af70fb13b7fc9eb1982b9211de216',note:'ภาพกลุ่มหัวกรอเพชร ไม่ใช่ภาพ Flame Diamond Bur ที่ยืนยันรุ่นแล้ว',quality:'group'},
+kfile:{file:'K-files 001.jpg',hash:'f69943601c36506dc1bc68638573313c',note:'ภาพชุดตะไบ K-File อยู่ลำดับที่ 3 จากซ้าย',quality:'specific'},
+hfile:{file:'Hedstrom 20-25-30.jpg',hash:'a1ac0525fd77777a698d10357d2654d8',note:'ตัวอย่างตะไบ H-File',quality:'specific'},
+gutta:{file:'Stifte Guttapercha.jpg',hash:'4b9e69c4496757573fb87362ed1524f8',note:'ตัวอย่าง Gutta-Percha Point',quality:'specific'},
+mirror:{file:'Dental Mirror 01.jpg',hash:'04a53c19eb4adf2d319a490cdc6a45b6',note:'ตัวอย่างกระจกส่องปาก',quality:'specific'},
+explorer:{file:'Dental explorer 05-09-08.jpg',hash:'a78d3e4b5beb69973adc4c4c60056a39',note:'ตัวอย่าง Dental Explorer',quality:'specific'},
+forceps:{file:'Dental extraction forceps.jpg',hash:'386ac01aabe5f03f7ed56f7501ef6de7',note:'ตัวอย่างคีมถอนฟัน',quality:'specific'},
+elevator:{file:'Warwick james dental elevators.jpg',hash:'6a35afc7530f171517f8b1c8fe5c31c5',note:'ตัวอย่าง Warwick James dental elevators',quality:'specific'},
+matrix:{file:'Shika-X 24- 3rd Dental Battalion Conducts Army Go-Pack Training (8769808).jpg',hash:'317d1a6f2e81c4286dc0ffa60673f6b1',note:'ภาพการใส่ Tofflemire matrix band ในตัวจับ ไม่ใช่ภาพแถบเดี่ยว',quality:'context'},
+scaler:{file:'Scaler - top.jpg',hash:'4e28f79e32b0cffe392c59c066f4865c',note:'ภาพปลายเครื่องมือขูดหินปูน ไม่ยืนยันว่าเป็น sickle scaler รุ่นเฉพาะ',quality:'group'}
+};
+function illustration(kind){let h={ball:'<circle cx="110" cy="36" r="19"/>',cylinder:'<rect x="95" y="17" width="30" height="49" rx="4"/>',flame:'<path d="M110 9 Q133 36 113 65 Q90 48 110 9Z"/>',file:'<path d="M102 12 L118 12 L113 78 L107 78Z"/><path d="M103 25L117 33 M104 37L116 45 M105 49L115 57 M106 61L114 68" stroke="#fff" stroke-width="2"/>',cone:'<path d="M110 8L119 80H101Z"/>',mirror:'<circle cx="110" cy="31" r="25"/><circle cx="110" cy="31" r="19" fill="#e1f5ff"/>',hook:'<path d="M110 80 L110 24 Q110 9 129 13" fill="none" stroke-width="9" stroke-linecap="round"/>',forceps:'<path d="M104 85L95 27L90 14 M116 85L125 27L130 14" fill="none" stroke-width="8" stroke-linecap="round"/>',band:'<ellipse cx="110" cy="40" rx="30" ry="18" fill="none" stroke-width="9"/>'}[kind]||'';return '<svg viewBox="0 0 220 120" role="img" aria-label="ภาพวาดแสดงรูปร่างโดยสังเขป ไม่ใช่รูปผลิตภัณฑ์จริง"><g fill="#669cbf" stroke="#477b9e">'+h+'<path d="M106 78L106 111M114 78L114 111" stroke="#8aadc6" stroke-width="5" stroke-linecap="round"/></g><text x="110" y="119" text-anchor="middle" font-size="9" fill="#527f9c">ภาพสเก็ตช์ประกอบเท่านั้น</text></svg>'}
+function photoUrlList(info){
+  const local=Object.entries(PHOTOS).find(([k,v])=>v===info);
+  const localUrl=local?LOCAL_PHOTOS[local[0]]:null;
+  const name=info.file.replaceAll(' ','_');
+  const hash=info.hash;
+  const direct=hash?'https://upload.wikimedia.org/wikipedia/commons/'+hash.slice(0,1)+'/'+hash.slice(0,2)+'/'+encodeURIComponent(name):null;
+  return [localUrl,direct,
+   'https://commons.wikimedia.org/wiki/Special:Redirect/file/'+encodeURIComponent(info.file),
+   'https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(info.file)
+  ].filter(Boolean);
+}
+function imageAttrs(info){
+  const urls=photoUrlList(info);
+  return `src="${esc(urls[0])}" data-sources="${esc(JSON.stringify(urls))}" data-source-index="0" onload="photoLoadSuccess(this)" onerror="photoLoadError(this)"`;
+}
+function photoLoadSuccess(img){
+  const wrap=img.closest('.tool-pic,.photo-icon');
+  if(wrap)wrap.classList.add('ready');
+}
+function photoLoadError(img){
+  const wrap=img.closest('.tool-pic,.photo-icon');
+  if(!wrap)return;
+  let sources=[];
+  try{sources=JSON.parse(img.dataset.sources||'[]')}catch(e){}
+  const next=Number(img.dataset.sourceIndex||0)+1;
+  if(next<sources.length){img.dataset.sourceIndex=String(next);img.src=sources[next];return;}
+  wrap.classList.add('failed');
+  wrap.classList.remove('ready');
+  img.removeAttribute('src');
+  const tag=wrap.querySelector('.photo-status-inline');
+  if(tag)tag.textContent='ภาพจริงโหลดไม่ได้ · ใช้ภาพสเก็ตช์แทน (ไม่มีรูปเสีย)';
+}
+function photoSource(id){const p=PHOTOS[id];return p?photoUrlList(p)[0]:null;}
+function photoUrlPage(p){return 'https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(p.file).replace(/%20/g,'_')}
+function toolPhoto(d){
+ const p=PHOTOS[d.id];
+ const entry=ITEMS.find(x=>x.id===(d.id==='sickle'?'scaler':d.id));
+ if(!p)return `<div class="tool-pic"><div class="photo-fallback"><span style="font-size:70px">${esc(d.icon)}</span><span class="photo-status-inline">ยังไม่มีภาพถ่ายยืนยันประเภท</span></div></div>`;
+ const label=p.quality==='specific'?'ภาพตัวอย่างตรงประเภทเครื่องมือ':p.quality==='context'?'ภาพตัวอย่างขณะใช้งาน (ไม่ใช่ภาพแยกชิ้น)':'ภาพในกลุ่มเครื่องมือเดียวกัน ยังไม่ยืนยันชนิดเฉพาะ';
+ const drawing=entry?illustration(entry.kind):`<span style="font-size:75px">${esc(d.icon)}</span>`;
+ return `<div class="tool-pic"><div class="photo-fallback">${drawing}<span class="photo-status-inline">ภาพสเก็ตช์สำรอง · กำลังตรวจการโหลดภาพจริง</span></div><img ${imageAttrs(p)} loading="eager" decoding="async" alt="${esc(p.note)}"></div><div class="image-status">${esc(label)} · ${esc(p.note)} · <a target="_blank" rel="noopener noreferrer" href="${esc(photoUrlPage(p))}">ดูภาพต้นฉบับและสิทธิ์การใช้ ↗</a></div>`;
+}
+function toolIcon(d){
+ const p=PHOTOS[d.id];
+ if(!p)return `<span class="emoji">${esc(d.icon)}</span>`;
+ return `<span class="emoji photo-icon"><span class="icon-sketch">${esc(d.icon)}</span><img ${imageAttrs(p)} loading="lazy" decoding="async" alt=""></span>`;
+}
+
+let quizIndex=0,quizChosen=null;
+function quizPage(){const entries=ITEMS;const a=entries[quizIndex%entries.length];
+ const others=entries.filter(x=>x.id!==a.id).slice(0,3);const opts=[a,...others].map(x=>x.th).sort((x,y)=>((x.length*13+quizIndex)%7)-((y.length*13+quizIndex)%7));
+ return `${heading('📝 บัตรฝึกจำเครื่องมือ')}<div class="card"><p class="subtle">ข้อ ${quizIndex+1} · แบบฝึกจำสำหรับผู้ช่วยทันตกรรม</p><h3>${esc(a.en)}</h3><p>ชื่อภาษาไทยที่ตรงกับเครื่องมือนี้คืออะไร?</p>${opts.map(t=>`<button class="quiz-option ${quizChosen===t?(t===a.th?'good':'bad'):''}" data-act="answer" data-answer="${esc(t)}" ${quizChosen!==null?'disabled':''}>${esc(t)}</button>`).join('')}<div class="quiz-feedback">${quizChosen===null?'':quizChosen===a.th?'✅ ตอบถูกต้อง!':'คำตอบ: '+esc(a.th)}</div><button class="btn" data-act="nextquiz">ข้อถัดไป →</button></div><p class="preview-guide">การ์ดนี้ใช้ทบทวนชื่อเครื่องมือ ไม่ใช่การทดสอบสมรรถนะทางคลินิก</p>`;
+}
+
+// เพิ่มรายการที่พบใน v0.2 แต่ยังไม่มีในข้อมูล v0.1
+// The two scalers are different: Sickle is a manual scaler, Ultrasonic tip attaches to a powered handpiece.
+// Keep the non-specific manual scaler photo only on the Sickle entry.
+PHOTOS.sickle={...PHOTOS.scaler, note:'ภาพตัวอย่างปลายเครื่องมือขูดหินปูนแบบมือ ยังไม่ยืนยันชนิดย่อยว่าเป็น Sickle Scaler',quality:'group'};
+delete PHOTOS.scaler;
+const STORE='vejdanta-demo-merged-v04';let state={name:'Userdemo',favorites:[],aliases:{}};try{const raw=localStorage.getItem(STORE);const oldRaw=localStorage.getItem('vejdanta-demo-v01');const recentRaw=localStorage.getItem('vejdanta_v02_local');const x=JSON.parse(raw||oldRaw||recentRaw||'{}');if(x&&typeof x==='object'){state.name=String(x.name||'Userdemo').slice(0,40);state.favorites=(Array.isArray(x.favorites)?x.favorites:Array.isArray(x.favs)?x.favs:[]).filter(id=>DATA.some(d=>d.id===id));state.aliases={};if(x.aliases&&typeof x.aliases==='object'){for(const [k,v] of Object.entries(x.aliases)){if(DATA.some(d=>d.id===k)){state.aliases[k]=(Array.isArray(v)?v:[v]).filter(z=>typeof z==='string').map(z=>z.slice(0,60))}}}}}catch(e){}let page='home',category=null,detail=null,search='',imageUrl=null;
+const $=id=>document.getElementById(id);const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const persist=()=>{try{localStorage.setItem(STORE,JSON.stringify(state))}catch(e){toast('เบราว์เซอร์ไม่อนุญาตให้บันทึกข้อมูล')}};const catBy=id=>CATS.find(c=>c[0]===id);const aliasOf=id=>Array.isArray(state.aliases[id])?state.aliases[id]:[];
+function toast(t){const n=$('toast');n.textContent=t;n.style.display='block';clearTimeout(toast.timer);toast.timer=setTimeout(()=>n.style.display='none',2400)}
+function go(p){if(p==='library'&&page!=='detail')catalogPage=0;page=p;if(p!=='detail')detail=null;if(p!=='category')category=null;render();window.scrollTo({top:0,behavior:'instant'})}
+function item(d){return `<button class="item" data-act="detail" data-id="${d.id}">${toolIcon(d)}<span class="body"><strong>${esc(d.en)}</strong><small>${esc(d.th)}${aliasOf(d.id).length?' · '+esc(aliasOf(d.id).join(', ')):''}</small></span><span class="arr">›</span></button>`}
+function catTile(c){return `<button class="category" data-act="category" data-id="${c[0]}"><span class="emoji">${c[1]}</span><span><strong>${esc(c[2])}</strong><small>${esc(c[3])}</small></span></button>`}
+function heading(h,action,label){return `<div class="heading"><h2>${h}</h2>${action?`<button class="link" data-act="${action}">${label||'ดูทั้งหมด'} ›</button>`:''}</div>`}
+function renderHeader(){return `<div class="brandbar"><img class="brand-emblem" src="./icon-192.png" alt="ตรา VEJDANTA ฟันและหนังสือ"><div class="brandwords"><div class="brandname">VEJDANTA</div><div class="thai-brand">เวชทันตะ</div><div class="tagline">สารานุกรมการเรียนรู้ทางทันตกรรม</div></div><div class="brand-version"><span class="vtag">Ver. 1.1.5</span><span class="demo-label">DEMO</span></div></div><div class="greet"><h1>ยินดีต้อนรับสู่ VEJDANTA</h1><p>ฐานข้อมูลเครื่องมือ วัสดุ และองค์ความรู้ทางทันตกรรม</p><div class="personal-greeting">สวัสดี ${esc(state.name)} 👋</div></div>`}
+
+const navs=[['home','⌂','หน้าแรก'],['categories','▦','หมวดหมู่'],['scan','⌗','สแกน'],['library','▤','สารานุกรม'],['profile','◯','โปรไฟล์']];
+function nav(){return navs.map(([id,icon,label])=>`<button class="navbtn ${page===id?'active':''} ${id==='scan'?'scan':''}" data-act="go" data-id="${id}"><span class="symbol">${icon}</span><span>${label}</span></button>`).join('')}
+function searchBox(){return `<form id="searchForm" class="searchbar"><input id="searchInput" aria-label="ค้นหาเครื่องมือ" type="search" placeholder="ค้นหาชื่อเครื่องมือ / วัสดุ / ชื่อคลินิก" value="${esc(search)}"/><button class="btn" aria-label="ค้นหา" type="submit">⌕</button></form>`}
+function home(){return `${window.VEJDANTA_FALLBACK_USED?'<div class="info warn">⚠️ เปิดข้อมูลสำรองอัตโนมัติ: ไม่พบไฟล์ข้อมูลหลัก กรุณาตรวจชื่อไฟล์ใน GitHub</div>':''}${DATA_ISSUES.length?'<div class="info warn">⚠️ พบปัญหาโครงสร้างข้อมูล '+esc(DATA_ISSUES.join(' · '))+'</div>':''}<div class="vej-home-grid"><button class="vej-feature" data-act="go" data-id="library"><span class="vej-feature-icon">📖</span><strong>สารานุกรม</strong><small>เครื่องมือทันตกรรม</small></button><button class="vej-feature" data-act="go" data-id="profile"><span class="vej-feature-icon">📦</span><strong>ระบบสต๊อก</strong><small>รับเข้า · เบิกออก</small></button><button class="vej-feature" data-act="go" data-id="profile"><span class="vej-feature-icon">🗓️</span><strong>แฟ้มรายเดือน</strong><small>ตรวจนับและยกยอด</small></button><button class="vej-feature" data-act="go" data-id="library"><span class="vej-feature-icon">📋</span><strong>ผู้ตรวจทาน</strong><small>เปิดเครื่องมือเพื่อดูบันทึก</small></button><button class="vej-feature" data-act="go" data-id="scan"><span class="vej-feature-icon">📷</span><strong>สแกนเครื่องมือ</strong><small>ทดลอง · ยังไม่มี AI วิเคราะห์</small></button><button class="vej-feature" data-act="go" data-id="profile"><span class="vej-feature-icon">👤</span><strong>โปรไฟล์</strong><small>และตั้งค่า</small></button></div><div class="vej-home-search">${searchBox()}</div><div class="vej-home-extra">${heading('🦷 หมวดทันตกรรม (16 หมวด)','go-categories')}<div class="cats">${CATS.slice(0,8).map(catTile).join('')}</div>${heading('📚 เครื่องมือแนะนำ','go-library')}<div class="items">${['round','kfile','zirconia','elevator'].map(id=>item(DATA.find(d=>d.id===id))).join('')}</div><div class="actions" style="margin-top:12px"><button class="btn white" data-act="go" data-id="quality">🛡️ ตรวจคุณภาพข้อมูล</button><button class="btn white" data-act="go" data-id="quiz">📝 ฝึกจำเครื่องมือ</button><button class="btn white" data-act="go" data-id="checklists">🧰 เช็กลิสต์เตรียมเครื่องมือ</button></div><div class="info">✅ <strong>DEMO:</strong> ค้นหา ${DATA.length} รายการ · ระบบสต๊อก · ผู้ตรวจทาน · แฟ้มรายเดือน ใช้ข้อมูลภายในเบราว์เซอร์นี้<br>⚠️ <strong>ยังไม่พร้อม:</strong> วิเคราะห์ภาพด้วย AI และการยืนยันคำแนะนำทางคลินิก</div></div>`}
+
+function categories(){return `${heading('หมวดทันตกรรมทั้ง 16 หมวด')}<p class="subtle">แตะหมวดเพื่อเปิดเครื่องมือที่เกี่ยวข้อง แต่ละหมวดมีรายการตัวอย่างต่างกัน</p><div class="cats">${CATS.map(catTile).join('')}</div>`}
+function categoryPage(){const c=catBy(category);const rows=DATA.filter(d=>d.cats.includes(category));return `<div class="topline"><button class="back" data-act="go" data-id="categories">‹ หมวดทั้งหมด</button></div>${heading((c?c[1]+' '+esc(c[2]):'ไม่พบหมวด'))}<p class="subtle">${c?esc(c[3]):''} · มีข้อมูลตัวอย่าง ${rows.length} รายการ</p><div class="items">${catalogSlice(rows).map(item).join('')||'<div class="empty">หมวดนี้ยังไม่มีรายการตัวอย่าง</div>'}</div>${catalogPager(rows.length)}`}
+function normalizeQuery(v){return String(v||'').normalize('NFKC').toLocaleLowerCase('th').replace(/[\s_‐‑–—-]+/g,'').trim()}
+function matches(){const terms=String(search||'').trim().split(/\s+/).map(normalizeQuery).filter(Boolean);return DATA.filter(d=>{if(!terms.length)return true;const fields=[d.en,d.th,d.desc,d.form,d.compat,d.check,d.safety,d.id,...d.cats.flatMap(k=>[catBy(k)?.[2]||'',catBy(k)?.[3]||'']),...aliasOf(d.id),...(CONTENT_METADATA[d.id]?.searchAliases||[])].map(normalizeQuery);const joined=fields.join('');return terms.every(term=>fields.some(f=>f.includes(term))||joined.includes(term));})}
+function documentReferences(d){const m=CONTENT_METADATA[d.id]||{};const refs=(m.referenceIds||[]).map(id=>REFERENCE_LIBRARY[id]).filter(Boolean);return `<section class="guide"><h3>📚 สถานะเอกสารและการตรวจทาน</h3><p><span class="review-chip">รอผู้เชี่ยวชาญตรวจทาน · ยังไม่รับรองข้อบ่งใช้</span></p><p class="subtle">คู่มือผู้ผลิต (IFU) เฉพาะรุ่น: ยังไม่ยืนยัน · แหล่งอ้างอิงทั่วไปไม่ยืนยันขนาด รุ่น หรือวิธีใช้อุปกรณ์ชิ้นนี้</p>${refs.length?`<h4>แหล่งอ้างอิงประกอบ (ไม่ใช่ IFU)</h4><ul class="reference-list">${refs.map(r=>`<li><a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${esc(r.title)}</a><div class="subtle">${esc(r.scope)}</div></li>`).join('')}</ul>`:'<p class="subtle">ยังไม่มีแหล่งอ้างอิงจำเพาะที่บันทึกไว้สำหรับรายการนี้</p>'}</section>`}
+
+function library(){const rows=matches();return `<div class="topline"><button class="back" data-act="back" aria-label="ย้อนกลับหน้าแรก">← ย้อนกลับ</button></div>${heading('🔍 ค้นหาสารานุกรม')}${searchBox()}<p class="subtle">${rows.length} รายการจากฐานข้อมูลเรียนรู้ ${DATA.length} รายการ · แสดงหน้าละ ${CATALOG_PAGE_SIZE}</p>${catalogWarnings.length?'<div class="info warn">⚠️ ตรวจพบข้อมูลรายการที่ต้องแก้ไข: '+esc(catalogWarnings.join(' · '))+'</div>':''}<div class="items">${catalogSlice(rows).map(item).join('')||'<div class="empty">ไม่พบรายการ ลองค้นชื่อภาษาอังกฤษหรือคำอื่น</div>'}</div>${catalogPager(rows.length)}`}
+function favorites(){const rows=DATA.filter(d=>state.favorites.includes(d.id));return `<div class="topline"><button class="back" data-act="go" data-id="home">‹ กลับหน้าแรก</button></div>${heading('⭐ รายการโปรด')}<p class="subtle">บันทึกไว้เฉพาะเบราว์เซอร์นี้</p><div class="items">${rows.map(item).join('')||'<div class="empty">ยังไม่มีรายการโปรด ลองเปิดเครื่องมือแล้วแตะ ⭐ บันทึก</div>'}</div>`}
+function detailPage(){const d=DATA.find(d=>d.id===detail);if(!d)return '<div class="empty">ไม่พบรายการ</div>';const fav=state.favorites.includes(d.id);return `<div class="topline"><button class="back" data-act="back">← ย้อนกลับ</button><span class="tag">รายการตัวอย่างเพื่อการศึกษา</span></div>${toolPhoto(d)}<div class="detailtitle">${esc(d.en)}</div><div class="subtle">${esc(d.th)}</div><div class="tags">${d.cats.map(k=>`<span class="tag">${esc(catBy(k)?.[2]||k)}</span>`).join('')}</div><div class="actions"><button class="btn ${fav?'ghost':''}" data-act="favorite" data-id="${d.id}">${fav?'★ บันทึกแล้ว':'☆ บันทึกในโปรด'}</button><button class="btn white" data-act="go" data-id="scan">📷 เพิ่มภาพประกอบ</button></div><div class="card"><div class="sectiontitle">📖 ข้อมูลทั่วไป</div><p style="font-size:13px;line-height:1.8">${esc(d.desc)}</p><div class="datagrid"><div>ชื่ออังกฤษ</div><div>${esc(d.en)}</div><div>ชื่อไทย</div><div>${esc(d.th)}</div><div>รูปทรง / วัสดุ</div><div>${esc(d.form)}</div><div>ชนิดก้าน / ระบบ</div><div>${esc(d.compat)}</div><div>REF / Serial / ISO</div><div>ยังไม่ได้เชื่อมข้อมูลผู้ผลิต</div></div>${GUIDES[d.id]?`<section class="guide"><h3>📘 วิธีใช้และเตรียมเครื่องมือ</h3><p class="subtle">เพื่อการเรียนรู้สำหรับผู้ช่วยทันตกรรม ไม่ใช่ขั้นตอนให้ทำหัตถการด้วยตนเอง</p><h4>🦷 ใช้ทำอะไร</h4><p>${esc(GUIDES[d.id].how)}</p><h4>🧰 ผู้ช่วยควรเตรียมอะไร</h4><p>${esc(GUIDES[d.id].prep)}</p><h4>🔎 ตรวจสอบก่อนส่งเครื่องมือ</h4><p>${esc(GUIDES[d.id].check)}</p></section>`:''}${Object.entries(RELATIONS).filter(([key,ids])=>ids.includes(d.id)).length?`<section class="guide"><h3>🧰 เช็กลิสต์ที่เกี่ยวข้อง</h3><div class="actions">${Object.entries(RELATIONS).filter(([key,ids])=>ids.includes(d.id)).map(([key])=>{const c=CHECKLISTS.find(x=>x.id===key);return c?`<button class="btn white small" data-act="opencheck" data-id="${esc(key)}">${esc(c.icon)} ${esc(c.name)}</button>`:''}).join('')}</div><p class="subtle">เป็นการเชื่อมโยงเพื่อฝึกทบทวน ไม่ใช่รายการเครื่องมือที่จำเป็นสำหรับทุกเคส</p></section>`:''}${DEEP_NOTES[d.id]?`<section class="guide"><h3>📗 ข้อมูลเชิงลึกสำหรับผู้ช่วยทันตกรรม</h3><span class="review-chip">ตัวอย่างเพื่อการศึกษา · รอผู้เชี่ยวชาญตรวจทาน</span><h4>🔎 จุดสังเกตเพื่อแยกชนิด</h4><p>${esc(DEEP_NOTES[d.id].identify)}</p><h4>🧰 สิ่งที่ผู้ช่วยควรตรวจเตรียม</h4><p>${esc(DEEP_NOTES[d.id].assist)}</p><h4>⚠️ ข้อผิดพลาดที่ควรระวัง</h4><p>${esc(DEEP_NOTES[d.id].pitfall)}</p><h4>📚 แหล่งข้อมูลสำหรับตรวจสอบต่อ</h4><p><a href="${esc(DEEP_NOTES[d.id].sourceUrl)}" target="_blank" rel="noopener noreferrer">${esc(DEEP_NOTES[d.id].sourceName)} ↗</a></p><p class="subtle">ข้อมูลนี้เป็นแนวทางเรียนรู้ ไม่ใช่การรับรองเครื่องมือหรือคำสั่งปฏิบัติต่อผู้ป่วย</p></section>`:''}${documentReferences(d)}${qualityPanel(d)}<span class="review-chip">ข้อมูลรายการนี้ยังรอผู้เชี่ยวชาญตรวจทาน</span><div class="sectiontitle">🔍 สิ่งที่ควรตรวจสอบ</div><p class="subtle" style="font-size:13px;line-height:1.7">${esc(d.check)}</p><div class="info warn"><strong>ข้อควรระวัง:</strong> ${esc(d.safety)} ข้อมูลนี้ไม่แทนคำสั่งทันตแพทย์หรือคู่มือผู้ผลิต (IFU)</div><hr class="thin"><div class="sectiontitle">🏷️ ชื่อที่คลินิกใช้เรียก</div><div class="tags">${aliasOf(d.id).map(a=>`<span class="tag">${esc(a)}</span>`).join('')||'<span class="subtle">ยังไม่มีชื่อเรียกส่วนตัว</span>'}</div><form id="aliasForm"><label class="fieldlabel" for="aliasInput">เพิ่มชื่อเรียกในคลินิก (บันทึกเฉพาะเครื่องนี้)</label><div class="searchbar"><input class="field" id="aliasInput" maxlength="60" required placeholder="เช่น ชื่อที่เรียกกันในคลินิก"/><button class="btn" type="submit">เพิ่ม</button></div></form>${aliasOf(d.id).length?`<button class="btn ghost small" style="margin-top:12px" data-act="clearalias" data-id="${d.id}">ล้างชื่อเรียกทั้งหมด</button>`:''}</div><div class="footer">ข้อมูลรายการยังรอการตรวจทานจากผู้เชี่ยวชาญ ไม่ใช่ข้อมูลยืนยันรุ่นหรือข้อบ่งใช้เฉพาะผลิตภัณฑ์</div>`}
+function scan(){return `${heading('📷 หน้าสแกนภาพ')}<div class="card"><div class="info warn"><strong>DEMO · Ver. 1.1.5:</strong> หน้านี้เลือกภาพหรือเปิดกล้องของมือถือเพื่อแสดงภาพได้ แต่ยังไม่มี AI Vision หรือ OCR วิเคราะห์ภาพจริง และจะไม่แสดงผลระบุชนิดปลอม</div><label class="fieldlabel" for="imageInput">เลือกรูปเครื่องมือ / ถ่ายภาพด้วยมือถือ</label><input class="field" id="imageInput" type="file" accept="image/*" capture="environment"/><div id="previewBox">${imageUrl?`<img class="photo" src="${imageUrl}" alt="ภาพตัวอย่างที่เลือก"/>`:'<div class="empty">🦷<br>ยังไม่ได้เลือกรูปภาพ</div>'}</div><div class="actions" style="margin-top:12px"><button class="btn ghost" data-act="clearimage">ล้างภาพ</button><button class="btn" data-act="go" data-id="library">ค้นหาเครื่องมือด้วยชื่อแทน</button></div><div class="sectiontitle">ฟีเจอร์รุ่นถัดไป</div><ul class="bullets"><li>จำแนกเครื่องมือ Dental Bur / Handpiece / วัสดุ ด้วย AI</li><li>OCR อ่านฉลาก REF, LOT, Serial, UDI หรือ ISO เมื่อมีข้อมูล</li><li>แสดงระดับความเชื่อมั่นและหลักฐานจากผู้ผลิต</li></ul></div>`}
+function profile(){return `${heading('👤 โปรไฟล์ผู้ใช้งาน')}<div class="info"><strong>📊 รายงานคุณภาพฐานข้อมูล v1.1.5</strong><br>ทั้งหมด ${QUALITY_REPORT.total} รายการ · รอตรวจทาน ${QUALITY_REPORT.pending} รายการ · มีเอกสารทั่วไปประกอบ ${QUALITY_REPORT.withBackgroundSources} รายการ · ยืนยัน IFU เฉพาะรุ่น ${QUALITY_REPORT.withManufacturerIfu} รายการ<br><small>ตัวเลขอ้างอิงทั่วไปไม่ใช่การอนุมัติใช้งานทางคลินิก</small></div><div class="actions" style="margin:12px 0"><button class="btn" data-act="go" data-id="quality">🛡️ เปิดศูนย์ตรวจคุณภาพทั้ง 52 รายการ</button></div><div id="v100-backup-slot"></div><div class="card"><p class="subtle">ชื่อบัญชีสำหรับสาธิตสามารถเปลี่ยนได้ ข้อความต้อนรับหน้าแรกจะเปลี่ยนตาม</p><form id="nameForm"><label class="fieldlabel" for="nameInput">ชื่อผู้ใช้</label><input class="field" id="nameInput" maxlength="40" value="${esc(state.name)}" required/><div style="margin-top:10px"><button class="btn" type="submit">บันทึกชื่อ</button></div></form><hr class="thin"><div class="sectiontitle">ข้อมูลส่วนตัวในเดโม</div><div class="datagrid"><div>รายการโปรด</div><div>${state.favorites.length} รายการ</div><div>ชื่อเรียกคลินิก</div><div>${Object.values(state.aliases).filter(Array.isArray).reduce((a,b)=>a+b.length,0)} ชื่อ</div><div>ที่จัดเก็บ</div><div>LocalStorage ในเบราว์เซอร์</div><div>บัญชีออนไลน์</div><div>ยังไม่รองรับ</div></div><div class="actions" style="margin-top:15px"><button class="btn ghost" data-act="export">⬇ สำรองข้อมูล JSON</button><button class="btn white" data-act="reset">ล้างข้อมูลเดโม</button></div><hr class="thin"><div class="sectiontitle">📥 นำเข้าข้อมูลส่วนตัวจากไฟล์สำรอง</div><p class="backup-note">รองรับไฟล์ JSON ที่ส่งออกจาก VEJDANTA เท่านั้น ระบบจะแสดงจำนวนรายการก่อนให้ยืนยันการแทนที่ และไม่อัปโหลดข้อมูลขึ้นเซิร์ฟเวอร์</p><label class="fieldlabel" for="backupInput">เลือกไฟล์สำรอง .json (สูงสุด 256 KB)</label><input class="backup-file" id="backupInput" type="file" accept=".json,application/json"><p class="backup-note">ควรเก็บไฟล์สำรองไว้ในที่ปลอดภัย หากล้างข้อมูลเว็บไซต์หรือย้ายอุปกรณ์ ข้อมูลในเบราว์เซอร์เดิมอาจหายได้</p></div><div class="info">🔒 ข้อมูลชื่อผู้ใช้ รายการโปรด และชื่อเรียกจะอยู่ในเบราว์เซอร์นี้ ไม่ส่งไปยังเซิร์ฟเวอร์ แต่ข้อมูลอาจหายเมื่อมีการล้างข้อมูลเว็บไซต์หรือใช้โหมดส่วนตัว</div>`}
+function render(){ $('header').innerHTML=renderHeader();$('nav').innerHTML=nav();$('main').innerHTML=page==='home'?home():page==='categories'?categories():page==='category'?categoryPage():page==='library'?library():page==='detail'?detailPage():page==='favorites'?favorites():page==='scan'?scan():page==='profile'?profile():page==='quality'?qualityPage():page==='quiz'?quizPage():page==='checklists'?checklistPage():home();document.title='เวชทันตะ | VEJDANTA DEMO · Ver. 1.1.5'}
+let previousPage='library';let returnView=null;
+function rememberReturnView(){returnView={page,category,search,catalogPage,scrollY:window.scrollY||document.documentElement.scrollTop||0};}
+function restoreReturnView(){const prior=returnView;returnView=null;if(!prior){go('library');return;}page=prior.page;category=prior.category;search=prior.search;catalogPage=prior.catalogPage||0;detail=null;render();requestAnimationFrame(()=>requestAnimationFrame(()=>window.scrollTo({top:prior.scrollY,behavior:'instant'})));}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,id=b.dataset.id;if(a==='opencheck'){selectedChecklist=id;go('checklists')}else if(a==='checkpick'){selectedChecklist=id;render();window.scrollTo(0,0)}else if(a==='clearcheck'){checklistMarks[selectedChecklist]=[];render();toast('ล้างเครื่องหมายแล้ว')}else if(a==='answer'){quizChosen=b.dataset.answer;render()}else if(a==='nextquiz'){quizIndex++;quizChosen=null;render()}else if(a==='quality-filter'){qualityFilter=id;render()}else if(a==='go')go(id);else if(a==='go-categories')go('categories');else if(a==='go-library')go('library');else if(a==='catalog-page'){turnCatalogPage(Number(b.dataset.step)||0)}else if(a==='category'){catalogPage=0;category=id;page='category';render();window.scrollTo(0,0)}else if(a==='detail'){previousPage=page;rememberReturnView();detail=id;page='detail';render();window.scrollTo({top:0,behavior:'instant'})}else if(a==='back'){if(page==='detail')restoreReturnView();else if(page==='quality')go('profile');else if(page==='library'||page==='favorites'||page==='categories')go('home');else if(page==='category')go('categories');else go('home')}else if(a==='favorite'){if(state.favorites.includes(id))state.favorites=state.favorites.filter(x=>x!==id);else state.favorites.push(id);persist();render();toast('บันทึกการเปลี่ยนแปลงรายการโปรดแล้ว')}else if(a==='clearalias'){if(confirm('ล้างชื่อเรียกส่วนตัวทั้งหมดของรายการนี้?')){delete state.aliases[id];persist();render()}}else if(a==='clearimage'){if(imageUrl){URL.revokeObjectURL(imageUrl);imageUrl=null}render()}else if(a==='export'){const blob=new Blob([JSON.stringify({format:'VEJDANTA_USER_BACKUP',schemaVersion:1,exportedAt:new Date().toISOString(),name:state.name,favorites:state.favorites,aliases:state.aliases},null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),lnk=document.createElement('a');lnk.href=url;lnk.download='vejdanta-backup.json';lnk.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}else if(a==='reset'){if(confirm('ล้างชื่อผู้ใช้ รายการโปรด และชื่อเรียกที่บันทึกในเดโมทั้งหมด?')){state={name:'Userdemo',favorites:[],aliases:{}};persist();render();toast('ล้างข้อมูลแล้ว')}}});
+document.addEventListener('submit',e=>{if(e.target.id==='searchForm'){e.preventDefault();search=($('searchInput')?.value||'').trim();go('library')}else if(e.target.id==='nameForm'){e.preventDefault();const v=$('nameInput').value.trim();if(!v)return;state.name=v.slice(0,40);persist();render();toast('เปลี่ยนชื่อผู้ใช้เรียบร้อย')}else if(e.target.id==='aliasForm'){e.preventDefault();const v=$('aliasInput').value.trim();if(!v||!detail)return;const list=aliasOf(detail);if(list.some(x=>x.toLocaleLowerCase('th')===v.toLocaleLowerCase('th'))){toast('มีชื่อนี้แล้ว');return}state.aliases[detail]=[...list,v.slice(0,60)];persist();render();toast('บันทึกชื่อเรียกในคลินิกแล้ว')}});
+// v0.7.1: File upload is processed locally. No patient data, no network transfer.
+function validateBackup(data){
+ if(!data||typeof data!=='object'||Array.isArray(data))throw Error('รูปแบบ JSON ไม่ถูกต้อง');
+ if(data.format!==undefined&&data.format!=='VEJDANTA_USER_BACKUP')throw Error('ไม่ใช่ไฟล์สำรอง VEJDANTA');
+ if(!('name' in data)&&!('favorites' in data)&&!('aliases' in data))throw Error('ไม่พบข้อมูลสำรอง VEJDANTA');
+ if(data.schemaVersion!==undefined&&data.schemaVersion!==1)throw Error('เวอร์ชันไฟล์สำรองยังไม่รองรับ');
+ if(data.name!==undefined&&typeof data.name!=='string')throw Error('ชื่อผู้ใช้ไม่ถูกต้อง');
+ if(data.favorites!==undefined&&!Array.isArray(data.favorites))throw Error('รายการโปรดไม่ถูกต้อง');
+ if(data.aliases!==undefined&&(!data.aliases||typeof data.aliases!=='object'||Array.isArray(data.aliases)))throw Error('ข้อมูลชื่อเรียกไม่ถูกต้อง');
+ const name=String(data.name||'Userdemo').trim().slice(0,40)||'Userdemo';
+ const favorites=[...new Set((data.favorites||[]).filter(id=>typeof id==='string'&&DATA.some(d=>d.id===id)))].slice(0,DATA.length);
+ const aliases={};let count=0;
+ for(const [id,list] of Object.entries(data.aliases||{})){
+   if(!DATA.some(d=>d.id===id))continue;
+   if(!Array.isArray(list))throw Error('รูปแบบชื่อเรียกไม่ถูกต้อง');
+   const cleaned=[...new Set(list.filter(s=>typeof s==='string').map(s=>s.trim().slice(0,60)).filter(Boolean))].slice(0,30);
+   if(cleaned.length){aliases[id]=cleaned;count+=cleaned.length;}
+ }
+ return {name,favorites,aliases,aliasCount:count};
+}
+async function importBackupFile(file){
+ if(!file)return;
+ if(file.size>256*1024){toast('ไฟล์ใหญ่เกิน 256 KB');return}
+ if(!/\.json$/i.test(file.name)){toast('โปรดเลือกไฟล์ JSON');return}
+ try{
+  const content=await file.text();const input=JSON.parse(content);const cleaned=validateBackup(input);
+  if(!confirm('นำเข้าชื่อ '+cleaned.name+' · รายการโปรด '+cleaned.favorites.length+' รายการ · ชื่อเรียก '+cleaned.aliasCount+' ชื่อ?\nข้อมูลส่วนตัวเดิมในเบราว์เซอร์นี้จะถูกแทนที่'))return;
+  state={name:cleaned.name,favorites:cleaned.favorites,aliases:cleaned.aliases};persist();render();toast('นำเข้าข้อมูลส่วนตัวสำเร็จ');
+ }catch(err){toast('นำเข้าไม่ได้: '+String(err.message||'ไฟล์ไม่ถูกต้อง').slice(0,80))}
+}
+document.addEventListener('change',e=>{if(e.target.matches('[data-check]')){const id=e.target.dataset.check;const n=Number(e.target.dataset.step);const prior=checklistMarks[id]||[];checklistMarks[id]=e.target.checked?[...new Set([...prior,n])]:prior.filter(x=>x!==n);const c=CHECKLISTS.find(x=>x.id===id);const p=$('progressText');if(p&&c)p.textContent='ทำเครื่องหมายแล้ว '+checklistMarks[id].length+' / '+c.tasks.length;return}if(e.target.id==='backupInput'){const file=e.target.files?.[0];importBackupFile(file);return}if(e.target.id==='imageInput'){const file=e.target.files?.[0];if(!file)return;if(!file.type.startsWith('image/')){toast('กรุณาเลือกรูปภาพ');return}if(imageUrl)URL.revokeObjectURL(imageUrl);imageUrl=URL.createObjectURL(file);const box=$('previewBox');if(box)box.innerHTML=`<img class="photo" alt="ภาพที่เลือก" src="${imageUrl}"><p class="mini">ภาพนี้แสดงเฉพาะในเครื่อง ไม่ส่งไปวิเคราะห์ AI</p>`}});
+try { render(); } catch (err) { console.error('VEJDANTA startup:', err); document.getElementById('main').innerHTML='<div class="card" style="margin:24px"><h2>⚠️ ไม่สามารถเปิดสารานุกรมได้</h2><p>เกิดข้อผิดพลาดในการโหลดข้อมูล กรุณารายงานเวอร์ชัน v1.1.5 ให้ผู้พัฒนาตรวจสอบ</p></div>'; }
+
+// v1.1.5 priority controls: read-only, no persistent data mutations.
+document.addEventListener('change',event=>{
+ const el=event.target;
+ if(el&&el.id==='work-priority-filter'){priorityFilter=el.value;render();}
+ else if(el&&el.id==='work-sort'){priorityOrder=el.value;render();}
+});
