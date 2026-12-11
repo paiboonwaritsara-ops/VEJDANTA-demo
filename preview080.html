@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#eff8ff" />
+<meta name="description" content="เวชทันตะ VEJDANTA สารานุกรมการเรียนรู้ทันตกรรม - เดโม v0.7.1" />
+<title>เวชทันตะ | VEJDANTA · Demo v0.8.0</title>
+<style>
+:root{--ink:#0d3261;--muted:#5c7898;--primary:#1677e6;--blue:#259df2;--soft:#edf7ff;--line:#d7eafb;--white:#fff;--shadow:0 10px 30px rgba(21,98,180,.08);font-family:system-ui,-apple-system,"Noto Sans Thai",Tahoma,sans-serif;color:var(--ink);background:#f3f9ff}
+*{box-sizing:border-box}body{margin:0}button,input,textarea{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #8fc9ff;outline-offset:2px}button:disabled{opacity:.55;cursor:not-allowed}
+.shell{max-width:1050px;margin:0 auto;min-height:100vh;background:linear-gradient(#f8fcff,#eff8ff);padding-bottom:90px}header{padding:19px 19px 29px;background:linear-gradient(125deg,#e7f6ff 0%,#fff 60%,#d6efff 100%);border-radius:0 0 32px 32px;border-bottom:1px solid #d9eafa;position:relative;overflow:hidden}header:after{content:"";position:absolute;right:-44px;top:-70px;width:210px;height:210px;border-radius:50%;border:38px solid rgba(50,164,239,.08);pointer-events:none}.brandbar{display:flex;align-items:center;gap:12px;position:relative;z-index:1}.logo{width:65px;height:65px;border-radius:20px;background:linear-gradient(145deg,#fff,#d0edff);box-shadow:0 5px 14px #2073a51d;display:grid;place-items:center;border:1px solid #cce7ff}.logo svg{width:52px;height:52px}.brandname{font-size:23px;font-weight:900;letter-spacing:-.4px;line-height:1.25}.brandname span{color:#1477d9;font-size:17px;letter-spacing:1px}.tagline{font-size:12px;color:#55799f;margin-top:4px}.vtag{margin-left:auto;white-space:nowrap;background:#d9f1ff;color:#0961ad;padding:6px 9px;border-radius:12px;font-size:11px;font-weight:800;align-self:flex-start}.greet{position:relative;z-index:1;margin-top:22px;border:1px solid #cce8fc;background:rgba(255,255,255,.8);border-radius:20px;padding:17px;box-shadow:var(--shadow)}.greet h1{font-size:22px;margin:0 0 4px}.greet p{margin:0;color:var(--muted);font-size:13px}
+main{padding:18px}.searchbar{display:flex;gap:9px}.searchbar input,.field{width:100%;border:1px solid #cce5f9;background:#fff;color:var(--ink);border-radius:15px;padding:14px 15px;box-shadow:0 4px 13px #2974bc0a;min-width:0}.searchbar input{flex:1}.btn{border:0;border-radius:14px;padding:12px 15px;background:linear-gradient(135deg,#1685ee,#146bca);color:white;font-weight:750;box-shadow:0 6px 12px #1679d42b}.btn.ghost{background:#e3f2ff;color:#0f67b5;box-shadow:none}.btn.white{background:#fff;color:#126fc9;box-shadow:none;border:1px solid #cfe7fa}.btn.small{padding:8px 11px;font-size:12px;border-radius:10px}.heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:23px 1px 12px}.heading h2{font-size:18px;margin:0}.subtle{color:var(--muted);font-size:12px}.link{color:#0d70ca;border:0;background:transparent;font-weight:700;padding:6px}.card{background:#fff;border:1px solid #dbebfb;border-radius:19px;padding:17px;box-shadow:var(--shadow);margin-top:13px}.quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:17px}.tile{border:1px solid #d3e9fb;background:#fff;border-radius:18px;padding:17px 13px;text-align:left;min-height:120px;box-shadow:0 7px 16px #287bbc0c;color:var(--ink);display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:12px}.tile .ti{font-size:27px;background:#e9f6ff;width:47px;height:47px;border-radius:14px;display:grid;place-items:center}.tile strong{display:block;font-size:14px;line-height:1.35}.tile small{color:var(--muted);font-size:11px}.tile.primary{background:linear-gradient(135deg,#1fa8f9,#136ed5);color:#fff;border-color:#56b5ff}.tile.primary .ti{background:#ffffff24}.tile.primary small{color:#e6f5ff}.cats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.category{border:1px solid #d7eafb;background:white;border-radius:16px;min-height:92px;padding:13px;display:flex;align-items:flex-start;gap:10px;text-align:left;color:var(--ink)}.category .emoji{width:40px;height:40px;display:grid;place-items:center;font-size:24px;border-radius:12px;background:#eaf6ff;flex-shrink:0}.category strong{font-size:13px;line-height:1.35;display:block}.category small{color:#69849e;font-size:10px;display:block;margin-top:3px}.category.active{border:2px solid #2691e8;background:#eaf6ff}.items{display:grid;gap:10px}.item{display:flex;align-items:center;gap:12px;background:white;border:1px solid #d6eafb;padding:13px;border-radius:16px;text-align:left;color:var(--ink);width:100%}.item .emoji{font-size:27px;display:grid;place-items:center;width:48px;height:48px;flex-shrink:0;background:#edf7ff;border-radius:13px}.item .body{flex:1;min-width:0}.item strong{font-size:14px;display:block}.item small{font-size:12px;color:var(--muted);display:block;margin-top:3px;line-height:1.4}.arr{color:#2a90e4;font-size:20px}.tag{display:inline-flex;align-items:center;background:#e8f4ff;color:#0c6ec0;font-size:11px;padding:5px 9px;border-radius:99px;font-weight:700}.tags{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.info{background:#e8f6ff;border-left:4px solid #2194ea;border-radius:11px;padding:12px 14px;font-size:12px;line-height:1.7;margin:13px 0}.warn{background:#fff8e8;border-left-color:#e6a82b;color:#674d1e}.danger{background:#fff0f0;border-left-color:#eb6a6a;color:#8e3636}.detailtitle{font-size:25px;font-weight:900;margin:7px 0}.detailhero{height:164px;border-radius:20px;background:radial-gradient(circle at 70% 35%,#b2e1ff,transparent 45%),linear-gradient(135deg,#e7f7ff,#fff);display:flex;align-items:center;justify-content:center;font-size:80px;border:1px solid #d5eafa;margin:10px 0 14px}.sectiontitle{font-size:15px;font-weight:800;margin:18px 0 8px}.datagrid{display:grid;grid-template-columns:105px minmax(0,1fr);gap:0;border:1px solid #dcecfb;border-radius:14px;overflow:hidden}.datagrid>div{padding:10px;border-bottom:1px solid #e6f1fa;font-size:12px;line-height:1.6;overflow-wrap:anywhere}.datagrid>div:nth-child(odd){background:#f0f8ff;color:#597a9c;font-weight:700}.datagrid>div:nth-last-child(-n+2){border-bottom:0}.bullets{margin:9px 0;padding-left:22px;font-size:13px;line-height:1.8;color:#315474}.actions{display:flex;gap:8px;flex-wrap:wrap}.fieldlabel{display:block;font-weight:750;font-size:13px;margin:15px 0 7px}.field{margin:0}.empty{padding:35px 12px;text-align:center;color:#6c89a5;background:#fff;border:1px dashed #b4d9f6;border-radius:18px}.bottom{position:fixed;bottom:0;left:50%;transform:translateX(-50%);max-width:1050px;width:100%;display:grid;grid-template-columns:repeat(5,1fr);background:rgba(255,255,255,.96);backdrop-filter:blur(12px);padding:10px 8px max(10px,env(safe-area-inset-bottom));box-shadow:0 -5px 25px #1d74a91d;z-index:5;border-top:1px solid #d4eafb}.navbtn{border:0;background:none;color:#6c8cad;padding:4px;font-size:10px;font-weight:750;display:grid;justify-items:center;gap:3px}.navbtn .symbol{font-size:22px}.navbtn.active{color:#0876d9}.navbtn.scan .symbol{background:linear-gradient(135deg,#3fb4ff,#096ad6);border-radius:15px;color:#fff;padding:8px;margin-top:-17px;box-shadow:0 7px 20px #1686e046}.topline{display:flex;align-items:center;gap:10px}.back{border:0;background:#e6f4ff;color:#187bd5;padding:8px 12px;border-radius:11px}.photo{width:100%;max-height:230px;object-fit:contain;border-radius:14px;background:#edf6ff;margin-top:10px}.mini{font-size:11px;color:#718fae}.thin{border:0;border-top:1px solid #e1effb;margin:15px 0}.footer{font-size:11px;color:#7893ab;text-align:center;margin-top:25px}#toast{position:fixed;bottom:85px;left:50%;transform:translateX(-50%);background:#123e66;color:#fff;font-size:12px;padding:12px 18px;border-radius:12px;box-shadow:0 8px 20px #0a3b6633;display:none;z-index:11;max-width:90%;text-align:center}
+@media(min-width:700px){main{padding:24px 35px}.cats{grid-template-columns:repeat(4,1fr)}.quick{grid-template-columns:repeat(4,1fr)}.items{grid-template-columns:repeat(2,1fr)}.brandname{font-size:27px}header{padding:27px 35px 35px}.greet h1{font-size:26px}}@media(max-width:360px){.brandname{font-size:19px}.brandname span{font-size:13px}.vtag{font-size:9px}.category{padding:9px;gap:6px}.category .emoji{width:31px;font-size:20px}.navbtn{font-size:9px}}
+
+/* VEJDANTA merged preview v0.7.1: traditional home screen retained */
+.item .emoji.photo-icon{overflow:hidden;width:52px;height:52px;padding:0;background:#eff7ff}
+.item .emoji.photo-icon img{width:100%;height:100%;object-fit:contain;display:block}
+.tool-pic{position:relative;overflow:hidden;background:#f4faff;border:1px solid #d5e9fa;border-radius:16px;margin:12px 0 16px;height:clamp(210px,38vw,330px);display:flex;align-items:center;justify-content:center}
+.tool-pic img{width:100%;height:100%;object-fit:contain;display:block}
+.tool-pic.failed img{display:none}
+.tool-pic .photo-fallback{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;gap:10px;padding:10px;background:#edf6ff}
+.tool-pic.failed .photo-fallback{display:flex}
+.tool-pic .photo-fallback svg{width:80%;max-width:240px;height:150px}
+.tool-pic .photo-status-inline{font-size:12px;color:#3f678b}
+.image-status{font-size:11px;color:#46749b;margin:-6px 0 10px;line-height:1.5}
+.image-status a{color:#116bc2}
+.guide{padding:14px 17px;background:#edf7ff;border:1px solid #c9e4ff;border-radius:15px;margin:16px 0}
+.guide h3{font-size:17px;margin:0 0 8px}.guide h4{font-size:14px;color:#0d6ac4;margin:14px 0 4px}.guide p{font-size:13px;line-height:1.8;margin:3px 0 8px}
+.quiz-option{display:block;width:100%;text-align:left;background:#fff;color:#16436f;border:1px solid #cbdef6;border-radius:12px;margin:7px 0;padding:12px}
+.quiz-option.good{background:#e3f6ec;border-color:#7ec9aa}.quiz-option.bad{background:#fff0f0;border-color:#efb4b4}
+.quiz-feedback{font-size:13px;font-weight:700;margin:10px 0;color:#126cc0}
+.preview-guide{font-size:12px;color:#6684a5;margin:10px 0;line-height:1.7}
+
+/* v0.7.1 image rescue: keep the classic UI, never show a broken image icon or oversized empty box */
+.tool-pic{height:clamp(210px,36vw,300px);max-height:300px;isolation:isolate}
+.tool-pic .photo-fallback{display:flex;position:absolute;inset:0;align-items:center;justify-content:center;flex-direction:column;gap:6px;padding:12px;background:#eaf5ff}
+.tool-pic .photo-fallback svg{width:90%;max-width:200px;height:min(125px,70%)}
+.tool-pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center;background:#fff;opacity:0;transition:opacity .2s ease}
+.tool-pic.ready img{opacity:1}
+.tool-pic.failed img{display:none}
+.tool-pic .photo-status-inline{font-size:11px;text-align:center;color:#537a9a;line-height:1.4}
+.item .emoji.photo-icon{position:relative;overflow:hidden}
+.item .emoji.photo-icon img{position:absolute;inset:0;object-fit:contain;background:#fff;opacity:0}
+.item .emoji.photo-icon.ready img{opacity:1}
+.item .emoji.photo-icon .icon-sketch{position:absolute;inset:0;display:grid;place-items:center;background:#eaf6ff}
+.item .emoji.photo-icon.ready .icon-sketch{display:none}
+.item .emoji.photo-icon.failed img{display:none}
+@media(min-width:700px){.tool-pic{height:300px}}
+
+/* v0.7.1: Consistent modest image frames in original VEJDANTA UI. */
+.item .emoji.photo-icon {width:60px!important;height:60px!important;min-width:60px;max-width:60px;border-radius:13px;overflow:hidden;border:1px solid #e0edf8;background:#f2f8ff;display:grid;place-items:center;}
+.item .emoji.photo-icon img {position:absolute;inset:0;width:100%!important;height:100%!important;max-width:100%;max-height:100%;object-fit:contain!important;object-position:center!important;background:#f5f9fd;}
+.item .emoji.photo-icon .icon-sketch {font-size:25px;}
+.item {min-height:82px;}
+/* Detail pictures stay within a smaller 4:3 frame; never overflow the card. */
+.tool-pic {width:100%;max-width:460px;height:auto!important;aspect-ratio:4/3;max-height:270px!important;margin:10px auto 14px!important;overflow:hidden;border-radius:17px;box-sizing:border-box;}
+.tool-pic img {inset:0;width:100%!important;height:100%!important;max-width:100%;max-height:100%;object-fit:contain!important;object-position:center!important;background:#f8fbff;}
+.tool-pic .photo-fallback {inset:0;overflow:hidden;padding:12px;}
+.tool-pic .photo-fallback svg{width:90%;max-width:220px;height:120px;}
+@media(max-width:540px){.tool-pic{max-width:100%;max-height:240px!important}.item .emoji.photo-icon{width:56px!important;height:56px!important;min-width:56px}}
+
+/* v0.5: checklist education screen, preserving classic UI */
+.check-grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));margin:12px 0 18px}
+.check-option{background:white;color:var(--ink);border:1px solid #d2e8fa;border-radius:16px;padding:15px;text-align:left;line-height:1.6}
+.check-option.selected{background:#e7f4ff;border-color:#1884e8;box-shadow:inset 0 0 0 1px #1884e8}
+.check-box{display:flex;gap:10px;align-items:flex-start;padding:11px 5px;border-bottom:1px solid #e1eefa;font-size:13px;line-height:1.65}
+.check-box input{width:19px;height:19px;flex-shrink:0;margin-top:2px;accent-color:#1787e8}
+.check-box span{flex:1}
+.reference-list{font-size:12px;line-height:1.8;padding-left:20px}
+.review-chip{display:inline-block;background:#fff5de;color:#775114;border-radius:99px;padding:4px 9px;font-weight:750;font-size:11px;margin:9px 0}
+@media (max-width:480px){.check-grid{grid-template-columns:1fr}}
+/* v0.7.1: accessible, unobtrusive local backup controls */
+.backup-note{font-size:12px;color:#567998;line-height:1.7;margin:9px 0}
+.backup-file{display:block;width:100%;margin:10px 0;border:1px dashed #9ccbf0;padding:14px;border-radius:12px;background:#f7fbff;color:#154b7c}
+</style>
+</head>
+<body>
+<div class="shell"><header id="header"></header><main id="main"></main></div>
+<nav class="bottom" id="nav" aria-label="เมนูหลัก"></nav><div id="toast" role="status"></div>
+<script src="vejdanta-data-v071.js"></script>
+<script>
+// Automatically generated release backup. Change the external master file, not this snapshot.
+if(!window.VEJDANTA_DB){
+// VEJDANTA v0.7 · MASTER DATA FILE. Modify this file for content changes.
+// After changing data, the HTML automatically uses this file when available.
+(function(){
+
+// VEJDANTA v0.5.0 — editable learning data
+// แก้ชื่อหรือหน้าที่เครื่องมือใน DATA โดยคง id เดิมไว้ เพื่อไม่ให้รายการโปรดของผู้ใช้เสีย
+// เพิ่ม/แก้เช็กลิสต์ใน CHECKLISTS และคำแนะนำพื้นฐานใน GUIDES
+// เพิ่มข้อมูลเชิงลึกใน DEEP_NOTES โดยใช้ id เดียวกับ DATA
+// ไม่ใส่ข้อมูลผู้ป่วยหรือข้อมูลส่วนบุคคลลงในไฟล์นี้
+'use strict';
+
+const DATA=[
+['round','⚙️','Round Bur','หัวกรอทรงกลม',['rotary','restorative'],'หัวกรอทำงานทรงกลม ใช้กรอเนื้อฟันตามชนิดวัสดุและข้อบ่งใช้ของรุ่น','Round; carbide/steel/diamond ตามรุ่น','FG / RA / HP ตามผลิตภัณฑ์','ตรวจ REF, ชนิดก้าน, ขนาด และรอบที่ผู้ผลิตรองรับ','ตรวจสภาพหัวกรอและข้อมูลการใช้ซ้ำ/ทำให้ปราศจากเชื้อตาม IFU'],
+['fissure','⚙️','Fissure Bur','หัวกรอทรงกระบอก/เรียวยาว',['rotary','restorative','surgery'],'กลุ่มหัวกรอรูปทรงฟิสเชอร์ ใช้ตามข้อบ่งใช้ของผลิตภัณฑ์','Straight / tapered; หลายวัสดุ','FG / RA / HP ตามรุ่น','ตรวจชนิดหัวกรอและความเข้ากันได้กับ Handpiece','งานศัลยกรรมต้องใช้หัวกรอที่รองรับงานนั้นโดยเฉพาะ'],
+['handpiece','🔧','High-speed Handpiece','หัวกรอเร็ว',['rotary','equipment'],'เครื่องมือหมุนหัวกรอความเร็วสูงสำหรับงานทันตกรรมตามข้อบ่งใช้','Turbine หรือระบบขับเคลื่อนอื่น','หัวกรอแบบ FG ตามรุ่น','ตรวจคู่มือ รุ่น และหัวกรอที่รองรับ','ปฏิบัติตามแนวทางการบำรุงรักษาและการทำให้ปราศจากเชื้อ'],
+['contra','🔧','Contra-angle Handpiece','หัวกรอหักมุม',['rotary','endo'],'หัวกรอหักมุม มีหลายระบบและอัตราทดสำหรับงานต่าง ๆ','Low-speed / Endodontic ตามรุ่น','RA/CA หรือระบบเฉพาะ','ตรวจอัตราทด รอบ และการเชื่อมต่อ','ห้ามสรุปความเข้ากันได้จากภาพเพียงอย่างเดียว'],
+['mirror','🪞','Mouth Mirror','กระจกส่องปาก',['examination'],'ใช้ช่วยมองบริเวณในช่องปากและช่วยจัดการมุมมอง','Mirror head / handle','ไม่เกี่ยวข้อง','ตรวจขนาดและรูปแบบที่ใช้ในคลินิก','จัดการการทำความสะอาดตามข้อกำหนดของเครื่องมือ'],
+['explorer','🔎','Dental Explorer','เครื่องมือตรวจสำรวจผิวฟัน',['examination'],'เครื่องมือปลายเรียวสำหรับตรวจสำรวจตามข้อบ่งใช้ทางทันตกรรม','มีหลายรูปทรง','ไม่เกี่ยวข้อง','ตรวจปลายเครื่องมือและการใช้งานตามผู้รักษา','ปลายแหลมต้องจัดเก็บและส่งอย่างปลอดภัย'],
+['probe','📏','Periodontal Probe','โพรบปริทันต์',['examination','perio'],'ใช้ช่วยประเมินร่องเหงือกและสุขภาพปริทันต์ตามกระบวนการตรวจ','มีสเกลหลายชนิด','ไม่เกี่ยวข้อง','ดูรูปแบบสเกลและชนิดโพรบ','หลีกเลี่ยงการตีความค่าการตรวจโดย AI'],
+['forceps','🗜️','Extraction Forceps','คีมถอนฟัน',['extraction','surgery'],'เครื่องมือจับฟันในการถอน มีหลายแบบตามตำแหน่งและลักษณะฟัน','ชนิดคีมต่างกันตามรุ่น','ไม่เกี่ยวข้อง','ตรวจรุ่นและการออกแบบหัวคีม','ใช้ตามการตัดสินใจของทันตแพทย์'],
+['elevator','🪛','Dental Elevator','เครื่องมืองัดฟัน',['extraction','surgery'],'เครื่องมือช่วยเคลื่อนฟันหรือรากฟันระหว่างการถอนตามการประเมินของทันตแพทย์','Straight / Cryer และรูปแบบอื่น','ไม่เกี่ยวข้อง','ตรวจรูปทรงและขนาด','ต้องระวังแรงและการบาดเจ็บต่อเนื้อเยื่อโดยรอบ'],
+['retractor','↪️','Surgical Retractor','เครื่องมือถ่างเนื้อเยื่อ',['surgery'],'ช่วยรั้งเนื้อเยื่อเพื่อให้เห็นบริเวณผ่าตัด','Minnesota และรูปแบบอื่น','ไม่เกี่ยวข้อง','ตรวจรูปทรงและการใช้งาน','ทำตามข้อกำหนดการทำให้ปราศจากเชื้อ'],
+['kfile','🧬','K-File','เคไฟล์',['endo'],'ไฟล์ใช้มือสำหรับสำรวจและเตรียมคลองรากฟัน','Stainless steel หรือวัสดุอื่นตามรุ่น','ใช้มือ','ตรวจ ISO size, ความยาว และรหัสสีจากผลิตภัณฑ์','ตรวจการบิดงอ ความเสียหาย และคำแนะนำการใช้ซ้ำ'],
+['hfile','🧬','H-File','เอชไฟล์',['endo'],'ไฟล์รักษารากฟันที่มีลักษณะฟันตัดเฉพาะ','Hedstrom design','ใช้มือ','ตรวจ ISO size และความยาว','ไม่ใช้ผิดลักษณะการทำงานและตรวจการเสียรูป'],
+['rotaryfile','🌀','NiTi Rotary File','ไฟล์หมุนรักษารากฟัน',['endo'],'ไฟล์นิกเกิลไทเทเนียมแบบใช้กับมอเตอร์รักษารากฟัน','มีระบบและ taper หลายแบบ','Endo motor / ระบบเฉพาะ','ตรวจรุ่น torque และ speed จาก IFU จริง','มีความเสี่ยงไฟล์แตก ต้องทำตามระบบและข้อกำหนดผู้ผลิต'],
+['apex','📟','Apex Locator','เครื่องวัดความยาวคลองรากฟัน',['endo','equipment'],'อุปกรณ์อิเล็กทรอนิกส์ช่วยระบุตำแหน่งปลายคลองราก','เครื่องมืออิเล็กทรอนิกส์','อุปกรณ์และสายเฉพาะรุ่น','ตรวจการเชื่อมต่อและคู่มือรุ่น','การอ่านต้องใช้ร่วมกับการประเมินทางคลินิก'],
+['gutta','📌','Gutta-percha Point','กัตตาเพอร์ชา',['endo','materials'],'วัสดุสำหรับอุดคลองรากฟันร่วมกับระบบที่เหมาะสม','หลายขนาดและ taper','ไม่เกี่ยวข้อง','ตรวจขนาดและความเข้ากันได้กับระบบไฟล์','ยึดตามแผนรักษาและ IFU'],
+['composite','🧪','Composite Resin','คอมโพสิตเรซิน',['restorative','materials','esthetic'],'วัสดุเรซินสำหรับบูรณะฟันตามข้อบ่งใช้','หลายชนิด เฉดสี และวิธีแข็งตัว','ไม่เกี่ยวข้อง','ตรวจเฉดสี รุ่น และวิธีฉายแสงตาม IFU','พิจารณาการแพ้สารและการจัดการวัสดุตาม SDS/IFU'],
+['gic','🧪','Glass Ionomer Cement','กลาสไอโอโนเมอร์ซีเมนต์',['materials','restorative'],'วัสดุทันตกรรมหลายสูตร ใช้ในงานบูรณะหรือยึดติดตามชนิดผลิตภัณฑ์','Conventional / RMGIC และอื่น ๆ','ไม่เกี่ยวข้อง','ตรวจอัตราส่วนและเวลาเซตตามรุ่น','ไม่ควรใช้ค่าเวลาผสมจากรุ่นอื่นแทนกัน'],
+['etch','💧','Phosphoric Acid Etchant','กรดกัดผิวฟัน',['materials','restorative'],'วัสดุใช้ในการเตรียมผิวเพื่อการยึดติดตามระบบที่เลือก','Etching gel/solution','ไม่เกี่ยวข้อง','ตรวจความเข้มข้นและข้อบ่งใช้จากฉลาก','ป้องกันการสัมผัสเนื้อเยื่อและปฏิบัติตาม IFU'],
+['zirconia','👑','Zirconia Crown','ครอบฟันเซอร์โคเนีย',['pros','materials','esthetic'],'ชิ้นงานครอบฟันที่อาจผลิตจาก Zirconia หลายสูตรและหลายรูปแบบ','Monolithic / layered ตามหลักฐานผู้ผลิตหรือแล็บ','ไม่เกี่ยวข้อง','ตรวจใบงานแล็บ วัสดุที่ใช้จริง shade และรุ่น','ภาพถ่ายอย่างเดียวไม่ยืนยันชนิดวัสดุ ความพอดี หรือความปลอดภัย'],
+['pvs','🧴','PVS Impression Material','วัสดุพิมพ์ปากพีวีเอส',['pros','materials'],'วัสดุพิมพ์ปากชนิด addition silicone','Putty / heavy / light body','ไม่เกี่ยวข้อง','ตรวจชนิดรุ่นและ working/setting time จาก IFU','จัดเก็บตามคำแนะนำผู้ผลิต'],
+['denture','😁','Complete Denture','ฟันปลอมทั้งปาก',['pros'],'ชิ้นงานฟันปลอมถอดได้สำหรับทดแทนฟันตามแผนการรักษา','Acrylic / วัสดุอื่น','ไม่เกี่ยวข้อง','ตรวจเอกลักษณ์ของชิ้นงานและใบงานแล็บ','ต้องให้ทันตแพทย์ประเมินความพอดี'],
+['implant','🔩','Dental Implant','รากฟันเทียม',['implant','pros'],'ระบบรากฟันเทียมมีชิ้นส่วนและรุ่นที่ต้องเข้ากัน','Titanium / Zirconia บางระบบ','ระบบเฉพาะผู้ผลิต','ตรวจ platform, connection, REF, LOT','ห้ามเลือกชิ้นส่วนจากภาพคล้ายกันโดยไม่ตรวจรุ่น'],
+['bracket','😁','Orthodontic Bracket','แบร็กเก็ตจัดฟัน',['ortho'],'อุปกรณ์ยึดติดฟันเพื่อรองรับระบบจัดฟัน','Metal / ceramic ตามชนิด','ไม่เกี่ยวข้อง','ตรวจระบบ ขนาด และตำแหน่งฟัน','ตรวจเครื่องมือและวัสดุยึดติดตามรุ่น'],
+['sealant','🦷','Pit and Fissure Sealant','วัสดุเคลือบหลุมร่องฟัน',['pediatric','materials'],'วัสดุใช้ป้องกันฟันผุตามข้อบ่งใช้','Resin-based / GIC-based ตามรุ่น','ไม่เกี่ยวข้อง','ตรวจระบบและขั้นตอนผู้ผลิต','เป็นข้อมูลเพื่อการเรียนรู้ ไม่ใช่การสั่งรักษา'],
+['xray','🩻','Intraoral X-ray Sensor','เซนเซอร์เอกซเรย์ในช่องปาก',['imaging','equipment'],'เซนเซอร์รับภาพรังสีสำหรับการตรวจทันตกรรม','Digital radiography sensor','ระบบเฉพาะรุ่น','ตรวจรุ่น ซอฟต์แวร์ และมาตรการควบคุมการติดเชื้อ','ปฏิบัติตามกฎความปลอดภัยรังสี'],
+['scaler','〰️','Ultrasonic Scaler Tip','หัวขูดหินปูนอัลตราโซนิก',['perio','equipment'],'หัวเครื่องมือขูดหินปูนซึ่งมีหลายแบบและระบบต่อ','เฉพาะรุ่น/ระบบ','เครื่อง Scaler ที่รองรับ','ตรวจระบบเกลียวและคู่มือผู้ผลิต','ใช้หัวที่เข้ากันและตรวจการสึกหรอ'],
+['light','💡','Dental Curing Light','เครื่องฉายแสงวัสดุอุด',['restorative','equipment'],'อุปกรณ์ฉายแสงเพื่อบ่มวัสดุชนิดที่รองรับ','LED และรูปแบบอื่น','ไม่เกี่ยวข้อง','ตรวจกำลังแสง ความยาวคลื่นและ IFU','ป้องกันแสงเข้าตาโดยใช้อุปกรณ์ป้องกัน'],
+['autoclave','🛡️','Steam Sterilizer','เครื่องนึ่งฆ่าเชื้อด้วยไอน้ำ',['infection','equipment'],'เครื่องทำให้ปราศจากเชื้อด้วยไอน้ำสำหรับอุปกรณ์ที่รองรับ','Steam sterilization','ไม่เกี่ยวข้อง','ตรวจคู่มือ โปรแกรม และระบบเฝ้าระวัง','ต้องมีการตรวจสอบกระบวนการตามมาตรฐานสถานพยาบาล']
+].map(([id,icon,en,th,cats,desc,form,compat,check,safety])=>({id,icon,en,th,cats,desc,form,compat,check,safety}));
+
+const CHECKLISTS=[
+{id:'exam',icon:'🪞',name:'ตรวจฟันเบื้องต้น',desc:'ตรวจอุปกรณ์พื้นฐานก่อนเรียกผู้รับบริการ',tasks:[
+'ตรวจความพร้อมของยูนิต แสง และระบบดูดตามแนวทางคลินิก',
+'เตรียมกระจกส่องปากและเครื่องมือสำรวจตามที่ทันตแพทย์ร้องขอ',
+'เตรียมอุปกรณ์ป้องกันส่วนบุคคลตามการประเมินความเสี่ยง',
+'ตรวจความสมบูรณ์และสถานะการทำให้ปราศจากเชื้อของอุปกรณ์ใช้ซ้ำ',
+'เตรียมวัสดุสิ้นเปลืองและภาชนะทิ้งของมีคมตามจุดใช้งาน']},
+{id:'fill',icon:'🦷',name:'อุดฟัน',desc:'เตรียมระบบบูรณะฟันตามชนิดงานที่ได้รับมอบหมาย',tasks:[
+'ยืนยันชนิดวัสดุและอุปกรณ์ที่จะใช้กับทันตแพทย์ก่อนจัดชุด',
+'เตรียมกระจก เครื่องมือพื้นฐาน และระบบดูดตามแนวทางคลินิก',
+'ตรวจชนิดหัวกรอและด้ามกรอให้ตรงรุ่น รวมทั้งสภาพอุปกรณ์',
+'เตรียมวัสดุบูรณะและระบบยึดติดตามแผนรักษา โดยตรวจฉลาก/วันหมดอายุ',
+'ตรวจอุปกรณ์ฉายแสงและอุปกรณ์ป้องกันดวงตาเมื่อเกี่ยวข้อง',
+'เตรียมแถบเมทริกซ์หรือตัวจับเฉพาะเมื่อทันตแพทย์กำหนด']},
+{id:'extract',icon:'🗜️',name:'ถอนฟัน',desc:'ตรวจชุดเครื่องมือและความพร้อมสำหรับงานถอนฟัน',tasks:[
+'ยืนยันรายการเครื่องมือเฉพาะเคสกับทันตแพทย์',
+'เตรียมกระจก เครื่องมือพื้นฐาน และระบบดูดตามแนวทางคลินิก',
+'ตรวจชุดคีมถอนฟันและ Elevator ตามแบบที่ผู้รักษาระบุ',
+'ตรวจความสมบูรณ์และการทำให้ปราศจากเชื้อของเครื่องมือที่ต้องใช้',
+'เตรียมวัสดุห้ามเลือดและอุปกรณ์จัดการของมีคมตามคำสั่งและแนวทางคลินิก',
+'ตรวจเส้นทางส่งต่อเครื่องมือปนเปื้อนเข้าสู่กระบวนการทำความสะอาด']},
+{id:'endo',icon:'🔬',name:'รักษารากฟัน',desc:'เช็กลิสต์เตรียมงานเบื้องต้นสำหรับผู้ช่วยทันตกรรม',tasks:[
+'ยืนยันแผนงานและระบบเครื่องมือที่จะใช้กับทันตแพทย์',
+'เตรียมอุปกรณ์แยกฟันด้วย Rubber Dam ตามมาตรฐานของงานรักษารากฟัน',
+'จัดเครื่องมือพื้นฐานและระบบดูดให้พร้อม',
+'ตรวจชนิดและขนาด K-File / H-File หรือระบบไฟล์อื่นตามรายการที่ผู้รักษาระบุ',
+'ตรวจสภาพไฟล์ ความเสียหาย และสถานะปลอดเชื้อหรือข้อกำหนดใช้ครั้งเดียว',
+'เตรียม Apex Locator / อุปกรณ์ที่เกี่ยวข้องเมื่อมีคำสั่งและตรวจความพร้อมของระบบ',
+'ตรวจวัสดุอุดคลองรากฟันและรหัสขนาดตามแผน ไม่เดาจากสีหรือรูปลักษณ์']}
+,{id:'surgery',icon:'🦷',name:'ผ่าฟันคุด',desc:'รายการเตรียมงานศัลยกรรมช่องปากเบื้องต้นตามคำสั่งผู้รักษา',tasks:[
+'ยืนยันชนิดหัตถการและชุดเครื่องมือที่ทันตแพทย์ระบุ ไม่ถือว่าเหมือนกันทุกเคส',
+'ตรวจอุปกรณ์ป้องกันส่วนบุคคล การจัดพื้นที่ทำงาน และระบบดูดตามแนวทางคลินิก',
+'เตรียมชุดเครื่องมือศัลยกรรมและอุปกรณ์ถ่างเนื้อเยื่อตามรายการของทันตแพทย์',
+'ตรวจความพร้อมของด้ามกรอหรือระบบกรอกระดูก หัวกรอ และการหล่อเย็นตามคำแนะนำผู้ผลิตเมื่อมีข้อบ่งใช้',
+'เตรียมผ้าก๊อซ วัสดุห้ามเลือด และอุปกรณ์เย็บแผลตามคำสั่งผู้รักษา',
+'ตรวจสภาพบรรจุภัณฑ์ปลอดเชื้อและตัวบ่งชี้กระบวนการตามแนวทางสถานพยาบาล',
+'เตรียมภาชนะทิ้งของมีคมและแนวทางส่งต่อเครื่องมือปนเปื้อนหลังหัตถการ']},
+{id:'scaling',icon:'🪥',name:'ขูดหินปูน',desc:'เตรียมเครื่องมือขูดหินปูนและระบบควบคุมการติดเชื้อ',tasks:[
+'ตรวจว่าผู้รักษาจะใช้เครื่องมือขูดมือหรือเครื่องอัลตราโซนิกและระบบใด',
+'เตรียมกระจกส่องปาก เครื่องมือพื้นฐาน และเครื่องดูดตามแนวทางคลินิก',
+'ตรวจชนิดหัวขูดอัลตราโซนิกให้เข้ากับเครื่องที่ใช้งาน ห้ามเดาความเข้ากันได้จากภาพ',
+'ตรวจสภาพหัวเครื่องมือและด้ามจับตามคู่มือผู้ผลิต รวมถึงระบบน้ำเมื่อเกี่ยวข้อง',
+'เตรียมอุปกรณ์ป้องกันส่วนบุคคลและมาตรการลดการฟุ้งกระจายตามการประเมินความเสี่ยง',
+'ตรวจความสมบูรณ์และสถานะการทำให้ปราศจากเชื้อของเครื่องมือใช้ซ้ำ',
+'เตรียมภาชนะและเส้นทางส่งเครื่องมือใช้แล้วเข้าสู่กระบวนการจัดการที่ถูกต้อง']},
+{id:'crown',icon:'👑',name:'เตรียมงานครอบฟัน',desc:'รายการเตรียมงานทันตกรรมประดิษฐ์เบื้องต้น',tasks:[
+'ยืนยันว่าเป็นงานเตรียมฟัน พิมพ์ปาก สแกนช่องปาก หรือทดลอง/ยึดครอบฟัน และแยกชุดเครื่องมือตามงาน',
+'เตรียมกระจก เครื่องมือพื้นฐาน ระบบดูด และอุปกรณ์แยกบริเวณทำงานตามคำสั่งผู้รักษา',
+'ตรวจหัวกรอและด้ามกรอให้ตรงรูปทรงและระบบที่ผู้รักษาระบุสำหรับขั้นตอนนั้น',
+'เตรียมวัสดุพิมพ์ปากหรือเครื่องสแกนช่องปากเฉพาะเมื่อเกี่ยวข้อง พร้อมตรวจความพร้อมตามคู่มือ',
+'ตรวจวัสดุทำครอบฟันชั่วคราวหรือวัสดุยึดติดเฉพาะเมื่อได้รับมอบหมาย และตรวจวันหมดอายุ',
+'ตรวจเอกสารงานแลบ เลขงาน และรายละเอียดตามแนวทางปกป้องข้อมูลผู้ป่วย โดยไม่ใส่ข้อมูลระบุตัวตนลงในเดโม',
+'เตรียมระบบทำความสะอาด/ฆ่าเชื้อสำหรับงานพิมพ์ปากหรืออุปกรณ์ตามชนิดวัสดุและคำแนะนำผู้ผลิต']}
+
+];
+
+const GUIDES={
+round:{how:'ทันตแพทย์ใช้หัวกรอทรงกลมสำหรับงานกรอที่เหมาะกับวัสดุและตำแหน่ง เช่น เปิดทางเข้าหรือขจัดเนื้อฟันตามแผนการรักษา',prep:'ตรวจรูปร่าง ขนาด วัสดุ ชนิดก้าน (FG/RA/HP) และความเข้ากันได้กับด้ามกรอจากฉลากหรือคู่มือก่อนส่ง',check:'ตรวจความสมบูรณ์ของคมกรอ การยึดหัวกรอ และข้อกำหนดรอบการใช้หรือการทำให้ปราศจากเชื้อของผู้ผลิต'},
+fissure:{how:'ทันตแพทย์ใช้หัวกรอทรงกระบอกหรือทรงเรียวเพื่อเตรียมและปรับแต่งเนื้อฟันตามข้อบ่งใช้',prep:'เตรียมหัวกรอตามชื่อรุ่นและชนิดก้านที่ทันตแพทย์ระบุ ตรวจความเข้ากันได้กับด้ามกรอ',check:'ตรวจปลายหัวกรอ คมตัด ความสมบูรณ์ และคำแนะนำด้านความเร็วรอบและการหล่อเย็นของผู้ผลิต'},
+flame:{how:'ทันตแพทย์เลือกหัวกรอเพชรทรงเปลวไฟสำหรับงานเก็บรายละเอียดหรือแต่งขอบในพื้นที่ที่เหมาะสม',prep:'ตรวจขนาด รูปทรง ชนิดก้าน และความหยาบ (grit) ตามแผนการรักษา',check:'ตรวจผิวเพชร การสึกหรอ ความสะอาด และแนวทางการใช้จากผู้ผลิต'},
+kfile:{how:'ทันตแพทย์ใช้ K-File แบบมือในการสำรวจหรือเตรียมคลองรากฟันตามลำดับและเทคนิคที่กำหนด',prep:'จัดตะไบตามเบอร์ ความยาว และชนิด พร้อมอุปกรณ์วัดความยาวและภาชนะจัดวางตามระบบของคลินิก',check:'ตรวจความบิดงอ การเสียรูป การติดฉลาก และสถานะปลอดเชื้อหรือข้อกำหนดใช้ครั้งเดียวตามผลิตภัณฑ์'},
+hfile:{how:'H-File เป็นตะไบรักษารากฟันที่มีคมตัดเฉพาะ ใช้ตามการเลือกของทันตแพทย์ ไม่ใช้วิธีการเคลื่อนเหมือน K-File โดยอัตโนมัติ',prep:'เตรียมเบอร์ ความยาว และจำนวนตามที่ทันตแพทย์ร้องขอ พร้อมแยกชนิดเครื่องมือให้ชัดเจน',check:'ตรวจคมตัด การเสียรูป และข้อจำกัดด้านทิศทางการใช้งานจากคู่มือของรุ่นนั้น'},
+gutta:{how:'ใช้เป็นวัสดุอุดคลองรากฟันร่วมกับขั้นตอนและวัสดุอื่นตามแผนของทันตแพทย์',prep:'เตรียมขนาดและ taper ให้ตรงตามระบบเครื่องมือ พร้อมตรวจบรรจุภัณฑ์และวันหมดอายุ',check:'ตรวจความสะอาดและวิธีจัดการหรือฆ่าเชื้อตามคำแนะนำของผู้ผลิต ไม่เดาวิธีจากลักษณะภายนอก'},
+mirror:{how:'กระจกส่องปากช่วยให้ทันตแพทย์มองบริเวณที่มองตรงได้ยาก และช่วยสะท้อนแสง',prep:'เตรียมกระจกขนาดที่กำหนด ตรวจด้ามและหน้ากระจกให้แน่นและใส',check:'ตรวจรอยแตกร้าว ผิวกระจก และขั้นตอนการทำให้ปราศจากเชื้อของรุ่นนั้น'},
+explorer:{how:'ทันตแพทย์ใช้เครื่องมือตรวจฟันเพื่อช่วยตรวจลักษณะผิวหรือบริเวณเฉพาะตามข้อบ่งใช้',prep:'ตรวจแบบปลายเครื่องมือให้ตรงกับที่ขอ และจัดในชุดตรวจอย่างปลอดภัย',check:'ตรวจปลายคมและการเสียรูป หลีกเลี่ยงการส่งโดยให้ปลายแหลมหันเข้าหาผู้รับ'},
+forceps:{how:'ทันตแพทย์ใช้คีมถอนฟันเพื่อจับฟันในขั้นตอนการถอนตามการประเมินทางคลินิก',prep:'เลือกคีมให้ตรงประเภทฟันและตำแหน่งตามที่ทันตแพทย์ระบุ และเตรียมเครื่องมือเสริมตามใบรายการ',check:'ตรวจบานพับ ปากคีม ความสะอาดและสถานะปลอดเชื้อก่อนใช้งาน'},
+elevator:{how:'ทันตแพทย์ใช้เครื่องมือโยกฟันในงานถอนฟันตามเทคนิคที่ผู้ผ่านการฝึกเป็นผู้เลือก',prep:'เตรียมชนิดปลายตรงหรือปลายมุมและขนาดตามที่ทันตแพทย์ต้องการ',check:'ตรวจความแน่นของด้ามและปลาย ความเสียหาย และส่งเครื่องมือโดยระวังปลายแหลม'},
+matrix:{how:'ใช้สร้างผนังชั่วคราวสำหรับงานบูรณะฟันบางประเภท โดยทันตแพทย์เป็นผู้เลือกวิธีติดตั้ง',prep:'เตรียมแถบเมทริกซ์พร้อมตัวจับหรือระบบ sectional ที่เข้ากันตามคำสั่ง',check:'ตรวจขอบคม ขนาด ความสะอาด และข้อกำหนดการใช้ซ้ำหรือใช้ครั้งเดียว'},
+scaler:{how:'ทันตแพทย์หรือผู้ประกอบวิชาชีพที่ได้รับอนุญาตใช้เครื่องมือชนิดเคียวเพื่อขจัดคราบหินน้ำลายในตำแหน่งที่เหมาะสม',prep:'จัดชนิดปลายเครื่องมือให้ตรงกับชุดที่ร้องขอ พร้อมอุปกรณ์ดูดน้ำลายและเครื่องมือเสริมตามขั้นตอนคลินิก',check:'ตรวจคมเครื่องมือ สภาพปลาย และความพร้อมด้านการทำให้ปราศจากเชื้อ; การลับคมต้องทำโดยผู้ผ่านการฝึก'}
+};
+
+const DEEP_NOTES = {
+  forceps: {
+    identify: 'คีมถอนฟันมีรูปทรงปากคีมและมุมด้ามหลายแบบสำหรับกลุ่มฟันและตำแหน่งที่ต่างกัน ชื่อคีมอย่างเดียวไม่รับรองว่าเหมาะกับเคสนั้น',
+    assist: 'ตรวจชนิดและเบอร์คีมตามที่ทันตแพทย์ขอ ตรวจความแน่นของข้อต่อ สภาพปากคีม และสถานะการทำให้ปราศจากเชื้อตามระบบคลินิก',
+    pitfall: 'อย่านำคีมที่รูปทรงคล้ายกันมาแทนกันโดยไม่ยืนยันหมายเลขหรือชนิด; ไม่ควรยืนยันความเหมาะสมจากภาพประกอบในแอป',
+    sourceName: 'CDC · Sterilization and Disinfection',
+    sourceUrl: 'https://www.cdc.gov/dental-infection-control/hcp/summary/sterilization-disinfection.html'
+  },
+  elevator: {
+    identify: 'Dental Elevator มีชนิดปลายตรง ปลายมุม และรูปทรงเฉพาะอื่น ๆ; ชื่อและรูปทรงของปลายเครื่องมือควรตรวจเทียบรายการที่ทันตแพทย์ระบุ',
+    assist: 'จัดเรียงตามชื่อและชนิดปลาย ตรวจความแข็งแรงของจุดเชื่อมต่อด้ามกับปลายและความพร้อมด้านการทำให้ปราศจากเชื้อ',
+    pitfall: 'อย่าสับสน Elevator กับ Luxator หรือใช้ชื่อเรียกภายในคลินิกแทนการตรวจชนิดจริง; การออกแรงเป็นหัตถการของผู้ประกอบวิชาชีพ',
+    sourceName: 'CDC · Standard Precautions',
+    sourceUrl: 'https://www.cdc.gov/dental-infection-control/hcp/summary/standard-precautions.html'
+  },
+  retractor: {
+    identify: 'เครื่องมือถ่างเนื้อเยื่อมีรูปแบบต่างกัน เช่น Minnesota retractor ซึ่งต่างจากเครื่องมือถ่างแบบอื่นทั้งรูปทรงและการจับ',
+    assist: 'ตรวจว่าเป็นชนิดที่ได้รับมอบหมาย เตรียมในชุดงานศัลยกรรมตามรายการคลินิก และดูแลปลายหรือขอบเครื่องมือให้ปลอดภัยระหว่างการส่ง',
+    pitfall: 'การเรียกรวม ๆ ว่าเครื่องมือถ่างอาจทำให้ส่งผิดชนิด; อย่าใช้ภาพในแอปแทนการยืนยันเครื่องมือจริง',
+    sourceName: 'CDC · Sterilization and Disinfection',
+    sourceUrl: 'https://www.cdc.gov/dental-infection-control/hcp/summary/sterilization-disinfection.html'
+  },
+  kfile: {
+    identify: 'K-File คือไฟล์รักษารากฟันชนิดใช้มือ มีหลายขนาดและความยาว; ลักษณะเกลียวต่างจาก H-File และเครื่องมือหมุน NiTi',
+    assist: 'จัดเบอร์และความยาวตามรายการที่ผู้รักษาขอ ตรวจภาชนะจัดเก็บ ความเสียรูป และสถานะการใช้งานตามข้อกำหนดผู้ผลิต',
+    pitfall: 'อย่าตัดสินเบอร์จากสีด้ามอย่างเดียวหรือสลับกับไฟล์ชนิดอื่นโดยไม่ยืนยันขนาดและระบบ',
+    sourceName: 'AAE · Guidelines & Position Statements (general reference)',
+    sourceUrl: 'https://www.aae.org/specialty/clinical-resources/guidelines-position-statements/'
+  },
+  hfile: {
+    identify: 'H-File (Hedström File) มีคมตัดและรูปทรงต่างจาก K-File; เป็นชนิดใช้มือที่มีหลายขนาดและความยาว',
+    assist: 'แยกถาดหรือช่องเก็บ K-File และ H-File ตามแนวทางคลินิก พร้อมตรวจขนาด สภาพคมตัด และข้อจำกัดการใช้ซ้ำ',
+    pitfall: 'ห้ามอนุมานว่า H-File ใช้การหมุนแบบเดียวกับ K-File หรือใช้แทนเครื่องมือไฟล์หมุนได้',
+    sourceName: 'AAE · Guidelines & Position Statements (general reference)',
+    sourceUrl: 'https://www.aae.org/specialty/clinical-resources/guidelines-position-statements/'
+  },
+  rotaryfile: {
+    identify: 'NiTi Rotary File เป็นระบบไฟล์ขับด้วยมอเตอร์ แต่ละระบบมีรูปทรง ความเรียว และข้อกำหนดแตกต่างกัน',
+    assist: 'ตรวจยี่ห้อ รุ่น ลำดับไฟล์ และค่าการทำงานจากคำสั่งทันตแพทย์กับคู่มือผู้ผลิตของระบบนั้น ตรวจความเข้ากันได้กับ Endo Motor',
+    pitfall: 'ไม่ตั้งความเร็วหรือแรงบิดจากข้อมูลทั่วไปในแอป และไม่สลับไฟล์คนละระบบโดยไม่ยืนยันจากเอกสารผลิตภัณฑ์',
+    sourceName: 'CDC · Standard Precautions',
+    sourceUrl: 'https://www.cdc.gov/dental-infection-control/hcp/summary/standard-precautions.html'
+  }
+};
+
+
+const ITEMS=[
+{id:'round',en:'Round Bur',th:'หัวกรอทรงกลม',cat:'หัวกรอและด้ามกรอ',shape:'ทรงกลม',use:'ใช้ในงานกรอฟันตามวัตถุประสงค์ของทันตแพทย์ เช่น การเปิดทางเข้าหรือกำจัดเนื้อฟันบางส่วน',detail:'มีทั้งชนิด carbide และ diamond รวมถึงขนาดและชนิดก้านที่ต่างกัน ต้องตรวจรุ่นบนฉลาก',caution:'ห้ามตัดสินความเร็วรอบ การเข้ากันได้กับด้ามกรอ หรือการนำกลับมาใช้ซ้ำจากรูปทรงเพียงอย่างเดียว',kind:'ball'},
+{id:'fissure',en:'Fissure Bur',th:'หัวกรอทรงกระบอก',cat:'หัวกรอและด้ามกรอ',shape:'ทรงกระบอก / ทรงเรียว',use:'ใช้เตรียมโพรงหรือปรับแต่งโครงสร้างฟันในขั้นตอนที่ทันตแพทย์กำหนด',detail:'มีชนิดปลายแบนและปลายโค้ง จำนวนคมตัดและวัสดุแตกต่างกัน',caution:'ตรวจรหัสและคู่มือผู้ผลิตก่อนใช้',kind:'cylinder'},
+{id:'flame',en:'Flame Diamond Bur',th:'หัวกรอเพชรทรงเปลวไฟ',cat:'หัวกรอและด้ามกรอ',shape:'เปลวไฟ',use:'ใช้แต่งขอบหรือรูปร่างงานทันตกรรมในบริเวณที่เหมาะสมตามแผนรักษา',detail:'ลักษณะผิวขัดขึ้นอยู่กับ grit ของรุ่นนั้น',caution:'สีแถบและรหัสควรตรวจเทียบเอกสารผู้ผลิต ไม่เหมารวมทุกรุ่น',kind:'flame'},
+{id:'kfile',en:'K-File',th:'ตะไบรักษารากฟันชนิดเค',cat:'รักษารากฟัน',shape:'แท่งเรียวมีเกลียว',use:'เครื่องมือสำหรับการสำรวจและเตรียมคลองรากฟัน โดยทันตแพทย์เป็นผู้กำหนดวิธีใช้',detail:'มีหลายขนาดและความยาว; เครื่องมือแบบใช้มือและระบบหมุนไม่ควรถือว่าใช้แทนกันได้',caution:'การใช้งานจริงต้องอาศัยการประเมินทางคลินิกและวิธีควบคุมการติดเชื้อ',kind:'file'},
+{id:'hfile',en:'H-File (Hedström File)',th:'ตะไบเฮดสตรอม',cat:'รักษารากฟัน',shape:'เรียวมีคมตัด',use:'เครื่องมือชนิดหนึ่งสำหรับการเตรียมคลองรากฟันตามวิธีที่ผู้รักษาเลือก',detail:'ลักษณะคมตัดแตกต่างจาก K-File',caution:'ไม่ควรสมมติว่าการหมุนใช้งานเหมือน K-File',kind:'file'},
+{id:'gutta',en:'Gutta-Percha Point',th:'แท่งกัตตาเพอร์ชา',cat:'รักษารากฟัน',shape:'แท่งเรียวปลายเล็ก',use:'วัสดุสำหรับอุดคลองรากฟันในขั้นตอนที่เหมาะสม',detail:'มีหลาย taper และขนาด ต้องเทียบกับระบบเครื่องมือและแผนรักษา',caution:'ตรวจวันหมดอายุ สภาพบรรจุภัณฑ์ และข้อกำหนดผู้ผลิต',kind:'cone'},
+{id:'mirror',en:'Mouth Mirror',th:'กระจกส่องปาก',cat:'ตรวจวินิจฉัย',shape:'กระจกกลมมีด้าม',use:'ช่วยมองเห็นพื้นที่ที่เข้าถึงยากและสะท้อนแสงในช่องปาก',detail:'มีหลายขนาดและผิวสะท้อน',caution:'ตรวจรอยชำรุดและแนวทางทำให้ปราศจากเชื้อตามชนิดผลิตภัณฑ์',kind:'mirror'},
+{id:'explorer',en:'Dental Explorer',th:'เครื่องมือตรวจฟันปลายแหลม',cat:'ตรวจวินิจฉัย',shape:'ปลายแหลมโค้ง',use:'ช่วยในการตรวจทางคลินิกตามดุลยพินิจทันตแพทย์',detail:'มีปลายและรูปทรงหลายแบบ',caution:'ต้องระวังการใช้แรงและข้อบ่งใช้ ไม่ใช่อุปกรณ์วินิจฉัยที่ใช้เดี่ยว ๆ',kind:'hook'},
+{id:'forceps',en:'Extraction Forceps',th:'คีมถอนฟัน',cat:'ถอนฟันและศัลยกรรม',shape:'คีม',use:'ช่วยจับฟันในกระบวนการถอนฟันโดยผู้ประกอบวิชาชีพ',detail:'มีรูปทรงเฉพาะตำแหน่งฟันและขากรรไกร',caution:'เลือกรุ่นตามการประเมินและตรวจความสมบูรณ์ของเครื่องมือ',kind:'forceps'},
+{id:'elevator',en:'Dental Elevator',th:'เครื่องมือโยกฟัน',cat:'ถอนฟันและศัลยกรรม',shape:'ด้ามพร้อมปลายโลหะ',use:'ช่วยในขั้นตอนการถอนฟันตามเทคนิคของทันตแพทย์',detail:'ปลายมีหลายแบบ เช่น แบบตรงหรือแบบมุม',caution:'การใช้แรงและตำแหน่งพยุงต้องอาศัยผู้ผ่านการฝึก',kind:'hook'},
+{id:'matrix',en:'Matrix Band',th:'แถบเมทริกซ์',cat:'บูรณะฟัน',shape:'แถบโลหะบาง',use:'ช่วยสร้างผนังชั่วคราวขณะบูรณะฟันบางชนิด',detail:'มีหลายระบบ ทั้งแบบวงรัดและแบบ sectional',caution:'ต้องใช้ร่วมกับอุปกรณ์ที่เข้าชุดและตามขั้นตอนทางคลินิก',kind:'band'},
+{id:'scaler',en:'Sickle Scaler',th:'เครื่องมือขูดหินน้ำลายชนิดเคียว',cat:'ปริทันตกรรม',shape:'ปลายโค้งแหลม',use:'เครื่องมือมือสำหรับขจัดคราบสะสมบางชนิดตามข้อบ่งใช้',detail:'แตกต่างจาก curette ในรูปหน้าตัดและการใช้งาน',caution:'การเลือกและลับคมอยู่ภายใต้แนวทางวิชาชีพ',kind:'hook'}
+];
+const extraCategories={flame:['rotary','restorative'],matrix:['restorative'],scaler2:['perio']};
+for(const it of ITEMS){if(DATA.some(x=>x.id===it.id))continue;
+ const id=it.id==='scaler'?'scaler2':it.id;
+ DATA.push({id,icon:'🦷',en:it.en,th:it.th,cats:extraCategories[id]||['examination'],desc:it.use,form:it.shape,compat:'ตรวจรุ่นและคู่มือผู้ผลิต',check:it.detail,safety:it.caution});
+}
+if(!DATA.some(d=>d.id==='sickle')){const x=ITEMS.find(x=>x.id==='scaler');DATA.push({id:'sickle',icon:'🪥',en:x.en,th:x.th,cats:['perio'],desc:x.use,form:x.shape,compat:'ตรวจรุ่นและคู่มือผู้ผลิต',check:x.detail,safety:x.caution});}
+
+
+// v0.7: additional educational instrument records. Stable IDs must never be reused.
+const NEW_TOOLS_V07=[
+  {
+    "id": "periosteal",
+    "icon": "🦷",
+    "en": "Periosteal Elevator",
+    "th": "เครื่องมือแยกเยื่อหุ้มกระดูก",
+    "cats": [
+      "surgery"
+    ],
+    "desc": "เครื่องมือสำหรับยกหรือแยกเยื่อหุ้มกระดูกและเนื้อเยื่อในงานศัลยกรรมโดยทันตแพทย์",
+    "form": "ปลายแบนหรือโค้งตามชนิด เช่น Molt",
+    "compat": "ระบุชนิดและเบอร์ตามชุดศัลยกรรม",
+    "check": "ตรวจสภาพปลาย ขอบ ด้าม และสถานะปราศจากเชื้อ",
+    "safety": "ปลายและวิธีใช้งานต่างกันตามรุ่น ต้องให้ผู้ประกอบวิชาชีพกำหนด"
+  },
+  {
+    "id": "curette_surg",
+    "icon": "🥄",
+    "en": "Surgical Curette",
+    "th": "เครื่องมือขูดเบ้าฟันทางศัลยกรรม",
+    "cats": [
+      "surgery",
+      "extraction"
+    ],
+    "desc": "เครื่องมือรูปคล้ายช้อนสำหรับการจัดการเนื้อเยื่อในบริเวณผ่าตัดตามการพิจารณาทางคลินิก",
+    "form": "ปลายคล้ายช้อนหลายขนาดและมุม",
+    "compat": "ตรวจขนาดและทรงปลายที่ผู้รักษาระบุ",
+    "check": "ตรวจขอบปลาย ความสมบูรณ์และการทำให้ปราศจากเชื้อ",
+    "safety": "ไม่ใช่เครื่องมือขูดรากฟันปริทันต์และไม่ควรสลับกัน"
+  },
+  {
+    "id": "needleholder",
+    "icon": "🪡",
+    "en": "Needle Holder",
+    "th": "คีมจับเข็มเย็บแผล",
+    "cats": [
+      "surgery"
+    ],
+    "desc": "คีมสำหรับจับเข็มขณะเย็บแผลโดยผู้ประกอบวิชาชีพ",
+    "form": "ปากคีมสั้นมีผิวจับและกลไกล็อกในบางแบบ",
+    "compat": "ตรวจรูปแบบและขนาดให้ตรงกับเข็มและคำสั่งทันตแพทย์",
+    "check": "ตรวจปากคีม บานพับ ตัวล็อก และความพร้อมการทำให้ปราศจากเชื้อ",
+    "safety": "ไม่ใช้แทน hemostat โดยอัตโนมัติ ต้องยืนยันชนิดก่อนส่ง"
+  },
+  {
+    "id": "suturescissors",
+    "icon": "✂️",
+    "en": "Suture Scissors",
+    "th": "กรรไกรตัดไหม",
+    "cats": [
+      "surgery"
+    ],
+    "desc": "กรรไกรสำหรับจัดการไหมเย็บแผลตามชนิดงานที่ทันตแพทย์กำหนด",
+    "form": "ใบกรรไกรหลายรูปแบบ บางรุ่นปลายงุ้ม",
+    "compat": "ระบุชนิดงานและแบบปลายก่อนเตรียม",
+    "check": "ตรวจคม การสบกันของใบมีดและสถานะปราศจากเชื้อ",
+    "safety": "อย่าสับสนกับกรรไกรตัดเนื้อเยื่อหรือกรรไกรตัดวัสดุทั่วไป"
+  },
+  {
+    "id": "scalpelhandle",
+    "icon": "🔪",
+    "en": "Scalpel Handle",
+    "th": "ด้ามมีดผ่าตัด",
+    "cats": [
+      "surgery"
+    ],
+    "desc": "ด้ามสำหรับรองรับใบมีดผ่าตัดแบบที่เข้ากันตามข้อกำหนด",
+    "form": "ด้ามโลหะหลายขนาดและระบบยึดใบมีด",
+    "compat": "ตรวจความเข้ากันได้กับใบมีดตามหมายเลขที่ร้องขอ",
+    "check": "ตรวจข้อต่อการยึดและขั้นตอนรับส่งของมีคม",
+    "safety": "ใบมีดเป็นของมีคม หลีกเลี่ยงการจับด้วยมือเปล่า และใช้แนวทางความปลอดภัยของคลินิก"
+  },
+  {
+    "id": "surgsuction",
+    "icon": "💧",
+    "en": "Surgical Suction Tip",
+    "th": "หัวดูดสำหรับงานศัลยกรรม",
+    "cats": [
+      "surgery",
+      "equipment"
+    ],
+    "desc": "หัวดูดที่ใช้ช่วยจัดการของเหลวในสนามผ่าตัดตามระบบเครื่องดูด",
+    "form": "มีทั้งปลายโลหะและวัสดุใช้ครั้งเดียวหลายขนาด",
+    "compat": "ตรวจขนาดการต่อและข้อกำหนดใช้ซ้ำของรุ่น",
+    "check": "ตรวจทางเดินดูด การอุดตัน และความพร้อมด้านการควบคุมการติดเชื้อ",
+    "safety": "ห้ามนำหัวดูดใช้ครั้งเดียวกลับมาใช้ซ้ำ"
+  },
+  {
+    "id": "endoruler",
+    "icon": "📏",
+    "en": "Endodontic Ruler",
+    "th": "ไม้บรรทัดวัดความยาวไฟล์",
+    "cats": [
+      "endo"
+    ],
+    "desc": "อุปกรณ์ช่วยวัดและจัดเตรียมความยาวเครื่องมือรักษารากฟัน",
+    "form": "แผ่นหรือบล็อกวัดที่มีสเกลระยะ",
+    "compat": "ตรวจหน่วยและความชัดเจนของสเกลตามรุ่น",
+    "check": "ตรวจสภาพอุปกรณ์และการทำให้ปราศจากเชื้อหากเป็นชนิดใช้ซ้ำ",
+    "safety": "การกำหนดความยาวทำงานเป็นการตัดสินใจทางคลินิกของทันตแพทย์"
+  },
+  {
+    "id": "endostand",
+    "icon": "🧰",
+    "en": "Endodontic File Organizer",
+    "th": "แท่นจัดเก็บตะไบรักษารากฟัน",
+    "cats": [
+      "endo"
+    ],
+    "desc": "ถาดหรือแท่นช่วยจัดเรียงตะไบตามขนาดและประเภทให้หยิบได้เป็นระบบ",
+    "form": "แท่นมีช่องแยกไฟล์ บางรุ่นมีมาตรวัด",
+    "compat": "ตรวจเบอร์ไฟล์และความเข้ากันได้กับตัวจัดเก็บ",
+    "check": "ตรวจสภาพร่องจัดเก็บและวิธีทำความสะอาดหรือทำให้ปราศจากเชื้อ",
+    "safety": "แท่นจัดเก็บไม่ใช่หลักฐานยืนยันการปลอดเชื้อของไฟล์ที่อยู่ภายใน"
+  },
+  {
+    "id": "rubberdamclamp",
+    "icon": "🦷",
+    "en": "Rubber Dam Clamp",
+    "th": "แคลมป์ยึดแผ่นยางกันน้ำลาย",
+    "cats": [
+      "endo",
+      "restorative"
+    ],
+    "desc": "อุปกรณ์ช่วยยึดแผ่นยางกันน้ำลายตามแผนของทันตแพทย์",
+    "form": "แคลมป์โลหะหลายแบบและขนาดตามตำแหน่งฟัน",
+    "compat": "ตรวจหมายเลขและความเหมาะสมตามที่ผู้รักษาระบุ",
+    "check": "ตรวจรอยบิดงอ การยึดแน่น สภาพบรรจุภัณฑ์และการทำให้ปราศจากเชื้อ",
+    "safety": "การเลือกและติดตั้งต้องเป็นไปตามแผนผู้รักษา และมีมาตรการป้องกันการหลุดสำลัก"
+  }
+];
+for(const d of NEW_TOOLS_V07){ if(!DATA.some(x=>x.id===d.id)) DATA.push(d); }
+
+// New draft annotations: description for recognition and assistant preparation only.
+Object.assign(DEEP_NOTES,{
+  "periosteal": {
+    "identify": "ปลายแบนหรือโค้งและรูปทรงด้ามแตกต่างกันตามชนิด เช่น Molt; ต้องตรวจแบบจริง",
+    "assist": "จัดชุดตามรายการศัลยกรรม ตรวจปลายและบรรจุภัณฑ์ก่อนส่ง",
+    "pitfall": "อย่าสับสนกับ Dental Elevator ซึ่งใช้คนละหน้าที่",
+    "sourceName": "NCBI Bookshelf · Oral Surgery Instruments",
+    "sourceUrl": "https://www.ncbi.nlm.nih.gov/books/NBK585063/"
+  },
+  "curette_surg": {
+    "identify": "ปลายคล้ายช้อน มีขนาดและทิศทางโค้งแตกต่างกัน",
+    "assist": "ตรวจเบอร์และจำนวนตามที่ผู้รักษาระบุ ตรวจความสมบูรณ์ของปลาย",
+    "pitfall": "อย่าสับสนกับ Periodontal Curette หรืออุปกรณ์ขูดอื่น",
+    "sourceName": "NCBI Bookshelf · Oral Surgery Instruments",
+    "sourceUrl": "https://www.ncbi.nlm.nih.gov/books/NBK585063/"
+  },
+  "needleholder": {
+    "identify": "มีปากคีมสำหรับจับเข็มและด้ามจับหลายแบบ",
+    "assist": "ตรวจล็อก ปากคีมและระบบจัดเตรียมเข็มกับไหมตามคำสั่ง",
+    "pitfall": "อย่าใช้แทนคีมห้ามเลือดโดยคาดเดาจากรูปร่าง",
+    "sourceName": "NCBI Bookshelf · Oral Surgery Instruments",
+    "sourceUrl": "https://www.ncbi.nlm.nih.gov/books/NBK585063/"
+  },
+  "suturescissors": {
+    "identify": "กรรไกรใบสั้นหรือปลายเฉพาะสำหรับงานไหมเย็บตามชนิด",
+    "assist": "แยกจากกรรไกรตัดเนื้อเยื่อ ตรวจการสบของใบกรรไกร",
+    "pitfall": "ปลายคมและข้อกำหนดฆ่าเชื้อแตกต่างตามผลิตภัณฑ์",
+    "sourceName": "NCBI Bookshelf · Oral Surgery Instruments",
+    "sourceUrl": "https://www.ncbi.nlm.nih.gov/books/NBK585063/"
+  },
+  "scalpelhandle": {
+    "identify": "ด้ามหมายเลขและร่องรับใบมีดแตกต่างกัน",
+    "assist": "ยืนยันด้ามและใบมีดที่เข้ากันจากฉลาก จัดเขตของมีคม",
+    "pitfall": "ห้ามประกอบหรือถอดใบมีดด้วยมือเปล่า",
+    "sourceName": "NCBI Bookshelf · Oral Surgery Instruments",
+    "sourceUrl": "https://www.ncbi.nlm.nih.gov/books/NBK585063/"
+  },
+  "surgsuction": {
+    "identify": "หัวดูดศัลยกรรมมีขนาด เส้นผ่านศูนย์กลาง และระบบต่อหลายแบบ",
+    "assist": "ตรวจการต่อและความพร้อมระบบดูดตามคลินิก",
+    "pitfall": "แยกชนิดใช้ครั้งเดียวกับชนิดใช้ซ้ำจากฉลากและ IFU",
+    "sourceName": "NCBI Bookshelf · Oral Surgery Instruments",
+    "sourceUrl": "https://www.ncbi.nlm.nih.gov/books/NBK585063/"
+  },
+  "endoruler": {
+    "identify": "มีสเกลวัดเป็นมิลลิเมตร แต่รายละเอียดและความแม่นยำต่างตามรุ่น",
+    "assist": "จัดคู่กับไฟล์ที่ผู้รักษาสั่ง ตรวจสเกลอ่านได้ชัด",
+    "pitfall": "ไม่ใช้แทนการกำหนด working length โดยทันตแพทย์",
+    "sourceName": "CDC · Sterilization and Disinfection",
+    "sourceUrl": "https://www.cdc.gov/dental-infection-control/hcp/summary/sterilization-disinfection.html"
+  },
+  "endostand": {
+    "identify": "มีช่องเรียงเบอร์หรือชนิดไฟล์ รูปแบบไม่เหมือนกัน",
+    "assist": "จัด K-File, H-File และไฟล์ระบบอื่นแยกกันตามระบบของคลินิก",
+    "pitfall": "อย่าเชื่อว่าไฟล์ปลอดเชื้อเพียงเพราะวางอยู่ในแท่น",
+    "sourceName": "CDC · Sterilization and Disinfection",
+    "sourceUrl": "https://www.cdc.gov/dental-infection-control/hcp/summary/sterilization-disinfection.html"
+  },
+  "rubberdamclamp": {
+    "identify": "แคลมป์มีรูปร่างปีกและตัวหนีบหลายแบบแตกต่างตามตำแหน่งฟัน",
+    "assist": "ยืนยันเบอร์ที่ผู้รักษาสั่ง ตรวจผิวและสภาพปลาย",
+    "pitfall": "มีความเสี่ยงหลุดหรือบาดเจ็บเมื่อเลือกหรือจัดการผิด; ให้ผู้รักษาตัดสินใจ",
+    "sourceName": "AAE · Guidelines & Position Statements (general reference)",
+    "sourceUrl": "https://www.aae.org/specialty/clinical-resources/guidelines-position-statements/"
+  }
+});
+
+// Explicit educational relationships: edit by stable instrument ID.
+const RELATIONS={
+ exam:['mirror','explorer','probe'],
+ fill:['round','fissure','composite','gic','etch','light','matrix'],
+ extract:['forceps','elevator','mirror'],
+ endo:['kfile','hfile','rotaryfile','apex','gutta','contra','endoruler','endostand','rubberdamclamp'],
+ surgery:['forceps','elevator','retractor','fissure','periosteal','curette_surg','needleholder','suturescissors','scalpelhandle','surgsuction'],
+ scaling:['sickle','scaler','probe'],
+ crown:['zirconia','pvs','contra']
+};
+// New entries remain unreviewed unless a qualified reviewer signs off; no patient records.
+const DATA_VERSION='0.7.0';
+const DATA_ISSUES=[];
+const knownIds=new Set();
+for(const d of DATA){
+  if(!d || typeof d.id!=='string' || !d.id.trim()) DATA_ISSUES.push('invalid tool ID');
+  else if(knownIds.has(d.id)) DATA_ISSUES.push('duplicate tool ID '+d.id);
+  else knownIds.add(d.id);
+  if(!d.en || !d.th || !Array.isArray(d.cats)) DATA_ISSUES.push('incomplete item '+(d.id||'?'));
+  d.reviewStatus='pending';
+}
+for(const c of CHECKLISTS){
+ if(!c.id || !Array.isArray(c.tasks)) DATA_ISSUES.push('invalid checklist '+(c.id||'?'));
+ for(const id of RELATIONS[c.id]||[]) if(!knownIds.has(id)) DATA_ISSUES.push('unknown related ID '+id);
+}
+GUIDES.sickle=GUIDES.scaler;
+delete GUIDES.scaler;
+
+// v0.7.1 - structured documentation registry; contextual sources do NOT certify any item.
+const REFERENCE_LIBRARY={
+  cdc_precautions:{title:'CDC · Standard Precautions',url:'https://www.cdc.gov/dental-infection-control/hcp/summary/standard-precautions.html',scope:'การป้องกันการติดเชื้อทั่วไป ไม่ใช่คู่มือเครื่องมือเฉพาะรุ่น'},
+  cdc_reprocessing:{title:'CDC · Sterilization and Disinfection',url:'https://www.cdc.gov/dental-infection-control/hcp/summary/sterilization-disinfection.html',scope:'หลักการทำความสะอาดและทำให้ปราศจากเชื้อ ไม่ใช่ IFU ของผลิตภัณฑ์'},
+  aae_niti:{title:'AAE · Eleven Tips for Working with NiTi Files',url:'https://www.aae.org/specialty/separation-anxiety-eleven-tips-for-working-with-niti-files/',scope:'บทความวิชาชีพเกี่ยวกับ NiTi files ไม่ใช่ IFU ของยี่ห้อใด'},
+  ncbi_oral:{title:'NCBI Bookshelf · Oral Surgery Instruments',url:'https://www.ncbi.nlm.nih.gov/books/NBK585063/',scope:'อธิบายหน้าที่ของเครื่องมือศัลยกรรมช่องปากในภาพรวม ไม่ใช่ IFU เฉพาะรุ่น'},
+  aae_dam:{title:'AAE · Dental Dams (via AAE guidelines index)',url:'https://www.aae.org/specialty/clinical-resources/guidelines-position-statements/',scope:'แนวทางเกี่ยวกับ Dental Dam โดยรวม ไม่ใช่ข้อมูลยืนยันชนิด K-File/H-File'}
+};
+// Assign only relevant *background* references; missing specialist references remain an explicit gap.
+const REFERENCE_BY_ITEM={
+  rotaryfile:['aae_niti'], kfile:['aae_niti'], hfile:['aae_niti'],
+  periosteal:['ncbi_oral','cdc_reprocessing'],curette_surg:['ncbi_oral','cdc_reprocessing'],needleholder:['ncbi_oral','cdc_reprocessing'],suturescissors:['ncbi_oral','cdc_reprocessing'],scalpelhandle:['ncbi_oral','cdc_precautions'],surgsuction:['ncbi_oral','cdc_reprocessing'],endoruler:['cdc_reprocessing'],endostand:['cdc_reprocessing'],rubberdamclamp:['aae_dam','cdc_reprocessing'],
+  handpiece:['cdc_reprocessing'], contra:['cdc_reprocessing'], autoclave:['cdc_reprocessing']
+};
+const CONTENT_METADATA={};
+for(const x of DATA){
+  CONTENT_METADATA[x.id]={
+    reviewStatus:'pending', reviewedBy:null, reviewedAt:null,
+    referenceIds:[...(REFERENCE_BY_ITEM[x.id]||[])],
+    manufacturerIfuVerified:false,
+    searchAliases:[],
+    needsSpecialistReference:true,
+    notes:'รอตรวจข้อมูล ข้อบ่งใช้ รุ่น และคู่มือผู้ผลิตก่อนใช้จริง'
+  };
+}
+for(const [toolId,refIds] of Object.entries(REFERENCE_BY_ITEM)){
+ if(!DATA.some(x=>x.id===toolId)) DATA_ISSUES.push('unknown reference item '+toolId);
+ for(const id of refIds) if(!REFERENCE_LIBRARY[id]) DATA_ISSUES.push('unknown reference '+id);
+}
+const QUALITY_REPORT={
+ total:DATA.length,
+ pending:DATA.length,
+ withBackgroundSources:Object.values(CONTENT_METADATA).filter(m=>m.referenceIds.length>0).length,
+ withManufacturerIfu:0,
+ withDeepNotes:Object.keys(DEEP_NOTES).filter(k=>DATA.some(x=>x.id===k)).length,
+ withGuides:Object.keys(GUIDES).filter(k=>DATA.some(x=>x.id===k)).length,
+ warnings:DATA_ISSUES
+};
+// All items are explicitly pending, even those carrying background sources.
+
+window.VEJDANTA_DB={DATA,CHECKLISTS,GUIDES,DEEP_NOTES,ITEMS,RELATIONS,DATA_VERSION,DATA_ISSUES,REFERENCE_LIBRARY,CONTENT_METADATA,QUALITY_REPORT};
+
+})();
+
+window.VEJDANTA_FALLBACK_USED=true;
+}
+</script>
+
+<script>
+'use strict';
+const {DATA,CHECKLISTS,GUIDES,DEEP_NOTES,ITEMS,RELATIONS,DATA_VERSION,DATA_ISSUES,REFERENCE_LIBRARY,CONTENT_METADATA,QUALITY_REPORT}=window.VEJDANTA_DB || {DATA:[],CHECKLISTS:[],GUIDES:{},DEEP_NOTES:{},ITEMS:[],RELATIONS:{},REFERENCE_LIBRARY:{},CONTENT_METADATA:{},QUALITY_REPORT:{total:0,pending:0,withBackgroundSources:0,withManufacturerIfu:0,withDeepNotes:0,withGuides:0,warnings:['ไม่พบข้อมูลหลัก']},DATA_VERSION:'missing',DATA_ISSUES:['ไม่พบข้อมูลหลัก']};
+const CATS=[
+['examination','🪞','ตรวจวินิจฉัย','Examination'],['restorative','🦷','อุดฟัน','Restorative'],['extraction','🗜️','ถอนฟัน','Extraction'],['surgery','⚕️','ผ่าฟันคุดและศัลยกรรม','Oral Surgery'],['endo','🔬','รักษารากฟัน','Endodontics'],['perio','🪥','ปริทันต์และขูดหินปูน','Periodontics'],['ortho','😁','จัดฟัน','Orthodontics'],['pros','👑','ฟันปลอมและครอบฟัน','Prosthodontics'],['implant','🔩','รากฟันเทียม','Implantology'],['pediatric','🧸','ทันตกรรมเด็ก','Pediatric Dentistry'],['esthetic','✨','ทันตกรรมเพื่อความงาม','Esthetic Dentistry'],['imaging','🩻','เอกซเรย์และสแกน','Dental Imaging'],['rotary','⚙️','Handpiece และ Bur','Rotary Instruments'],['materials','🧪','วัสดุทันตกรรม','Dental Materials'],['infection','🛡️','ควบคุมการติดเชื้อ','Infection Control'],['equipment','🪑','อุปกรณ์ประจำยูนิต','Dental Equipment']];
+// ข้อมูลเพื่อการเรียนรู้เบื้องต้น ไม่ใช่คู่มือหัตถการหรือฐานข้อมูลรุ่นผู้ผลิตที่ผ่านการรับรอง
+// DATA maintained in the separate vejdanta-data-v05.js file.
+
+// v0.5: educational example preparation lists, NOT verified clinic protocols.
+// Local checklist state intentionally not persisted: no patient-specific workflow should be stored.
+const SOURCES=[
+{label:'CDC · Standard Precautions',url:'https://www.cdc.gov/dental-infection-control/hcp/summary/standard-precautions.html'},
+{label:'CDC · Sterilization and Disinfection',url:'https://www.cdc.gov/dental-infection-control/hcp/summary/sterilization-disinfection.html'},
+{label:'AAE · Dental Dams (via AAE guidelines index)',url:'https://www.aae.org/specialty/clinical-resources/guidelines-position-statements/'}
+];
+// CHECKLISTS maintained in the separate vejdanta-data-v05.js file.
+let selectedChecklist='exam';let checklistMarks={};
+function checklistPage(){const chosen=CHECKLISTS.find(x=>x.id===selectedChecklist)||CHECKLISTS[0];const done=checklistMarks[chosen.id]||[];return `<div class="topline"><button class="back" data-act="go" data-id="home">‹ กลับหน้าแรก</button></div>${heading('🧰 เช็กลิสต์เตรียมเครื่องมือ')}<p class="subtle">เลือกงานที่ต้องการทบทวน (ตัวอย่างเพื่อการเรียนรู้ ไม่ใช่คำสั่งปฏิบัติทางคลินิก)</p><div class="check-grid">${CHECKLISTS.map(c=>`<button class="check-option ${c.id===chosen.id?'selected':''}" data-act="checkpick" data-id="${c.id}"><strong>${c.icon} ${esc(c.name)}</strong><br><span class="subtle">${esc(c.desc)}</span></button>`).join('')}</div><div class="card"><div class="sectiontitle">${chosen.icon} ${esc(chosen.name)}</div><span class="review-chip">รอคลินิกตรวจทาน · ตัวอย่างเพื่อการศึกษา</span><p class="subtle">ทำเครื่องหมายในหน้านี้เพื่อฝึกทบทวนเท่านั้น ไม่ใช่บันทึกผู้ป่วยหรือหลักฐานความพร้อมทางคลินิก</p><div class="subtle" id="progressText">ทำเครื่องหมายแล้ว ${done.length} / ${chosen.tasks.length}</div>${chosen.tasks.map((t,i)=>`<label class="check-box"><input type="checkbox" data-check="${chosen.id}" data-step="${i}" ${done.includes(i)?'checked':''}><span>${esc(t)}</span></label>`).join('')}<div class="actions" style="margin-top:14px"><button class="btn white" data-act="clearcheck">ล้างเครื่องหมาย</button><button class="btn ghost" data-act="go" data-id="library">เปิดสารานุกรม</button></div><div class="info warn">⚠️ รายการนี้เป็นเพียงแม่แบบสำหรับฝึกทบทวน ต้องใช้คำสั่งทันตแพทย์ แนวทางสถานพยาบาล และ IFU ของรุ่นเครื่องมือจริงเป็นหลัก ไม่บันทึกข้อมูลผู้ป่วยหรือข้อมูลส่วนบุคคลในหน้านี้</div></div><div class="card"><div class="sectiontitle">📚 แหล่งอ้างอิงทั่วไป</div><ul class="reference-list">${SOURCES.map(r=>`<li><a href="${r.url}" target="_blank" rel="noopener noreferrer">${esc(r.label)} ↗</a></li>`).join('')}</ul><p class="subtle">อ้างอิงหลักการควบคุมการติดเชื้อและการแยกฟันเท่านั้น ส่วนรายการแต่ละงานยังรอผู้เชี่ยวชาญและคลินิกตรวจทาน</p></div>`}
+// เก็บข้อมูลเดิมของ v0.1 ไว้เพื่อไม่ให้รายการโปรดหรือชื่อคลินิกหาย
+
+// รายการเสริมและคำแนะนำจาก v0.2.8 รวมกับสารานุกรมหน้าเดิม
+// ITEMS are in vejdanta-data-v071.js
+
+// GUIDES maintained in the separate vejdanta-data-v05.js file.
+const LOCAL_PHOTOS={round:"round-bur.jpg",kfile:"k-file.jpg",hfile:"h-file.jpg"};
+const PHOTOS={
+round:{file:'Round bur head bur.jpg',hash:'06213a46ae698f535eb7caa7ce09fc97',note:'หัวกรอทรงกลม',quality:'specific'},
+fissure:{file:'Diamond burs.jpg',hash:'b96af70fb13b7fc9eb1982b9211de216',note:'ภาพกลุ่มหัวกรอเพชร ไม่ใช่ภาพ Fissure Bur ที่ยืนยันรุ่นแล้ว',quality:'group'},
+flame:{file:'Diamond burs.jpg',hash:'b96af70fb13b7fc9eb1982b9211de216',note:'ภาพกลุ่มหัวกรอเพชร ไม่ใช่ภาพ Flame Diamond Bur ที่ยืนยันรุ่นแล้ว',quality:'group'},
+kfile:{file:'K-files 001.jpg',hash:'f69943601c36506dc1bc68638573313c',note:'ภาพชุดตะไบ K-File อยู่ลำดับที่ 3 จากซ้าย',quality:'specific'},
+hfile:{file:'Hedstrom 20-25-30.jpg',hash:'a1ac0525fd77777a698d10357d2654d8',note:'ตัวอย่างตะไบ H-File',quality:'specific'},
+gutta:{file:'Stifte Guttapercha.jpg',hash:'4b9e69c4496757573fb87362ed1524f8',note:'ตัวอย่าง Gutta-Percha Point',quality:'specific'},
+mirror:{file:'Dental Mirror 01.jpg',hash:'04a53c19eb4adf2d319a490cdc6a45b6',note:'ตัวอย่างกระจกส่องปาก',quality:'specific'},
+explorer:{file:'Dental explorer 05-09-08.jpg',hash:'a78d3e4b5beb69973adc4c4c60056a39',note:'ตัวอย่าง Dental Explorer',quality:'specific'},
+forceps:{file:'Dental extraction forceps.jpg',hash:'386ac01aabe5f03f7ed56f7501ef6de7',note:'ตัวอย่างคีมถอนฟัน',quality:'specific'},
+elevator:{file:'Warwick james dental elevators.jpg',hash:'6a35afc7530f171517f8b1c8fe5c31c5',note:'ตัวอย่าง Warwick James dental elevators',quality:'specific'},
+matrix:{file:'Shika-X 24- 3rd Dental Battalion Conducts Army Go-Pack Training (8769808).jpg',hash:'317d1a6f2e81c4286dc0ffa60673f6b1',note:'ภาพการใส่ Tofflemire matrix band ในตัวจับ ไม่ใช่ภาพแถบเดี่ยว',quality:'context'},
+scaler:{file:'Scaler - top.jpg',hash:'4e28f79e32b0cffe392c59c066f4865c',note:'ภาพปลายเครื่องมือขูดหินปูน ไม่ยืนยันว่าเป็น sickle scaler รุ่นเฉพาะ',quality:'group'}
+};
+function illustration(kind){let h={ball:'<circle cx="110" cy="36" r="19"/>',cylinder:'<rect x="95" y="17" width="30" height="49" rx="4"/>',flame:'<path d="M110 9 Q133 36 113 65 Q90 48 110 9Z"/>',file:'<path d="M102 12 L118 12 L113 78 L107 78Z"/><path d="M103 25L117 33 M104 37L116 45 M105 49L115 57 M106 61L114 68" stroke="#fff" stroke-width="2"/>',cone:'<path d="M110 8L119 80H101Z"/>',mirror:'<circle cx="110" cy="31" r="25"/><circle cx="110" cy="31" r="19" fill="#e1f5ff"/>',hook:'<path d="M110 80 L110 24 Q110 9 129 13" fill="none" stroke-width="9" stroke-linecap="round"/>',forceps:'<path d="M104 85L95 27L90 14 M116 85L125 27L130 14" fill="none" stroke-width="8" stroke-linecap="round"/>',band:'<ellipse cx="110" cy="40" rx="30" ry="18" fill="none" stroke-width="9"/>'}[kind]||'';return '<svg viewBox="0 0 220 120" role="img" aria-label="ภาพวาดแสดงรูปร่างโดยสังเขป ไม่ใช่รูปผลิตภัณฑ์จริง"><g fill="#669cbf" stroke="#477b9e">'+h+'<path d="M106 78L106 111M114 78L114 111" stroke="#8aadc6" stroke-width="5" stroke-linecap="round"/></g><text x="110" y="119" text-anchor="middle" font-size="9" fill="#527f9c">ภาพสเก็ตช์ประกอบเท่านั้น</text></svg>'}
+function photoUrlList(info){
+  const local=Object.entries(PHOTOS).find(([k,v])=>v===info);
+  const localUrl=local?LOCAL_PHOTOS[local[0]]:null;
+  const name=info.file.replaceAll(' ','_');
+  const hash=info.hash;
+  const direct=hash?'https://upload.wikimedia.org/wikipedia/commons/'+hash.slice(0,1)+'/'+hash.slice(0,2)+'/'+encodeURIComponent(name):null;
+  return [localUrl,direct,
+   'https://commons.wikimedia.org/wiki/Special:Redirect/file/'+encodeURIComponent(info.file),
+   'https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(info.file)
+  ].filter(Boolean);
+}
+function imageAttrs(info){
+  const urls=photoUrlList(info);
+  return `src="${esc(urls[0])}" data-sources="${esc(JSON.stringify(urls))}" data-source-index="0" onload="photoLoadSuccess(this)" onerror="photoLoadError(this)"`;
+}
+function photoLoadSuccess(img){
+  const wrap=img.closest('.tool-pic,.photo-icon');
+  if(wrap)wrap.classList.add('ready');
+}
+function photoLoadError(img){
+  const wrap=img.closest('.tool-pic,.photo-icon');
+  if(!wrap)return;
+  let sources=[];
+  try{sources=JSON.parse(img.dataset.sources||'[]')}catch(e){}
+  const next=Number(img.dataset.sourceIndex||0)+1;
+  if(next<sources.length){img.dataset.sourceIndex=String(next);img.src=sources[next];return;}
+  wrap.classList.add('failed');
+  wrap.classList.remove('ready');
+  img.removeAttribute('src');
+  const tag=wrap.querySelector('.photo-status-inline');
+  if(tag)tag.textContent='ภาพจริงโหลดไม่ได้ · ใช้ภาพสเก็ตช์แทน (ไม่มีรูปเสีย)';
+}
+function photoSource(id){const p=PHOTOS[id];return p?photoUrlList(p)[0]:null;}
+function photoUrlPage(p){return 'https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(p.file).replace(/%20/g,'_')}
+function toolPhoto(d){
+ const p=PHOTOS[d.id];
+ const entry=ITEMS.find(x=>x.id===(d.id==='sickle'?'scaler':d.id));
+ if(!p)return `<div class="tool-pic"><div class="photo-fallback"><span style="font-size:70px">${esc(d.icon)}</span><span class="photo-status-inline">ยังไม่มีภาพถ่ายยืนยันประเภท</span></div></div>`;
+ const label=p.quality==='specific'?'ภาพตัวอย่างตรงประเภทเครื่องมือ':p.quality==='context'?'ภาพตัวอย่างขณะใช้งาน (ไม่ใช่ภาพแยกชิ้น)':'ภาพในกลุ่มเครื่องมือเดียวกัน ยังไม่ยืนยันชนิดเฉพาะ';
+ const drawing=entry?illustration(entry.kind):`<span style="font-size:75px">${esc(d.icon)}</span>`;
+ return `<div class="tool-pic"><div class="photo-fallback">${drawing}<span class="photo-status-inline">ภาพสเก็ตช์สำรอง · กำลังตรวจการโหลดภาพจริง</span></div><img ${imageAttrs(p)} loading="eager" decoding="async" alt="${esc(p.note)}"></div><div class="image-status">${esc(label)} · ${esc(p.note)} · <a target="_blank" rel="noopener noreferrer" href="${esc(photoUrlPage(p))}">ดูภาพต้นฉบับและสิทธิ์การใช้ ↗</a></div>`;
+}
+function toolIcon(d){
+ const p=PHOTOS[d.id];
+ if(!p)return `<span class="emoji">${esc(d.icon)}</span>`;
+ return `<span class="emoji photo-icon"><span class="icon-sketch">${esc(d.icon)}</span><img ${imageAttrs(p)} loading="lazy" decoding="async" alt=""></span>`;
+}
+
+let quizIndex=0,quizChosen=null;
+function quizPage(){const entries=ITEMS;const a=entries[quizIndex%entries.length];
+ const others=entries.filter(x=>x.id!==a.id).slice(0,3);const opts=[a,...others].map(x=>x.th).sort((x,y)=>((x.length*13+quizIndex)%7)-((y.length*13+quizIndex)%7));
+ return `${heading('📝 บัตรฝึกจำเครื่องมือ')}<div class="card"><p class="subtle">ข้อ ${quizIndex+1} · แบบฝึกจำสำหรับผู้ช่วยทันตกรรม</p><h3>${esc(a.en)}</h3><p>ชื่อภาษาไทยที่ตรงกับเครื่องมือนี้คืออะไร?</p>${opts.map(t=>`<button class="quiz-option ${quizChosen===t?(t===a.th?'good':'bad'):''}" data-act="answer" data-answer="${esc(t)}" ${quizChosen!==null?'disabled':''}>${esc(t)}</button>`).join('')}<div class="quiz-feedback">${quizChosen===null?'':quizChosen===a.th?'✅ ตอบถูกต้อง!':'คำตอบ: '+esc(a.th)}</div><button class="btn" data-act="nextquiz">ข้อถัดไป →</button></div><p class="preview-guide">การ์ดนี้ใช้ทบทวนชื่อเครื่องมือ ไม่ใช่การทดสอบสมรรถนะทางคลินิก</p>`;
+}
+
+// เพิ่มรายการที่พบใน v0.2 แต่ยังไม่มีในข้อมูล v0.1
+// The two scalers are different: Sickle is a manual scaler, Ultrasonic tip attaches to a powered handpiece.
+// Keep the non-specific manual scaler photo only on the Sickle entry.
+PHOTOS.sickle={...PHOTOS.scaler, note:'ภาพตัวอย่างปลายเครื่องมือขูดหินปูนแบบมือ ยังไม่ยืนยันชนิดย่อยว่าเป็น Sickle Scaler',quality:'group'};
+delete PHOTOS.scaler;
+const STORE='vejdanta-demo-merged-v04';let state={name:'Userdemo',favorites:[],aliases:{}};try{const raw=localStorage.getItem(STORE);const oldRaw=localStorage.getItem('vejdanta-demo-v01');const recentRaw=localStorage.getItem('vejdanta_v02_local');const x=JSON.parse(raw||oldRaw||recentRaw||'{}');if(x&&typeof x==='object'){state.name=String(x.name||'Userdemo').slice(0,40);state.favorites=(Array.isArray(x.favorites)?x.favorites:Array.isArray(x.favs)?x.favs:[]).filter(id=>DATA.some(d=>d.id===id));state.aliases={};if(x.aliases&&typeof x.aliases==='object'){for(const [k,v] of Object.entries(x.aliases)){if(DATA.some(d=>d.id===k)){state.aliases[k]=(Array.isArray(v)?v:[v]).filter(z=>typeof z==='string').map(z=>z.slice(0,60))}}}}}catch(e){}let page='home',category=null,detail=null,search='',imageUrl=null;
+const $=id=>document.getElementById(id);const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));const persist=()=>{try{localStorage.setItem(STORE,JSON.stringify(state))}catch(e){toast('เบราว์เซอร์ไม่อนุญาตให้บันทึกข้อมูล')}};const catBy=id=>CATS.find(c=>c[0]===id);const aliasOf=id=>Array.isArray(state.aliases[id])?state.aliases[id]:[];
+function toast(t){const n=$('toast');n.textContent=t;n.style.display='block';clearTimeout(toast.timer);toast.timer=setTimeout(()=>n.style.display='none',2400)}
+function go(p){page=p;if(p!=='detail')detail=null;if(p!=='category')category=null;render();window.scrollTo({top:0,behavior:'instant'})}
+function item(d){return `<button class="item" data-act="detail" data-id="${d.id}">${toolIcon(d)}<span class="body"><strong>${esc(d.en)}</strong><small>${esc(d.th)}${aliasOf(d.id).length?' · '+esc(aliasOf(d.id).join(', ')):''}</small></span><span class="arr">›</span></button>`}
+function catTile(c){return `<button class="category" data-act="category" data-id="${c[0]}"><span class="emoji">${c[1]}</span><span><strong>${esc(c[2])}</strong><small>${esc(c[3])}</small></span></button>`}
+function heading(h,action,label){return `<div class="heading"><h2>${h}</h2>${action?`<button class="link" data-act="${action}">${label||'ดูทั้งหมด'} ›</button>`:''}</div>`}
+function renderHeader(){return `<div class="brandbar"><div class="logo"><svg viewBox="0 0 64 64" fill="none"><path d="M17 10c-9 1-10 10-7 20 2 8 6 17 11 17 5 0 4-12 11-12s6 12 11 12c5 0 9-9 11-17 3-10 2-19-7-20-7-2-11 4-15 4s-8-6-15-4Z" fill="#fff" stroke="#1683dc" stroke-width="3"/><path d="m32 14 0 13m-6-6h12" stroke="#1b9fea" stroke-width="4" stroke-linecap="round"/><path d="M5 49c10-2 18 0 27 5 9-5 17-7 27-5v9c-10-2-20-1-27 3-7-4-17-5-27-3v-9Z" fill="#d8f1ff" stroke="#0c70c3" stroke-width="2"/></svg></div><div><div class="brandname">เวชทันตะ <span>VEJDANTA</span></div><div class="tagline">สารานุกรมการเรียนรู้ทางทันตกรรม</div></div><div class="vtag">DEMO v0.8.0</div></div><div class="greet"><h1>สวัสดี ${esc(state.name)} 👋</h1><p>ค้นหา เรียนรู้ และทบทวนเครื่องมือทันตกรรมไปด้วยกัน</p></div>`}
+const navs=[['home','⌂','หน้าแรก'],['categories','▦','หมวดหมู่'],['scan','⌗','สแกน'],['library','▤','สารานุกรม'],['profile','◯','โปรไฟล์']];
+function nav(){return navs.map(([id,icon,label])=>`<button class="navbtn ${page===id?'active':''} ${id==='scan'?'scan':''}" data-act="go" data-id="${id}"><span class="symbol">${icon}</span><span>${label}</span></button>`).join('')}
+function searchBox(){return `<form id="searchForm" class="searchbar"><input id="searchInput" aria-label="ค้นหาเครื่องมือ" type="search" placeholder="ค้นหาชื่อเครื่องมือ / วัสดุ / ชื่อคลินิก" value="${esc(search)}"/><button class="btn" aria-label="ค้นหา" type="submit">⌕</button></form>`}
+function home(){return `${window.VEJDANTA_FALLBACK_USED?'<div class="info warn">⚠️ เปิดข้อมูลสำรองอัตโนมัติ: ไม่พบไฟล์ข้อมูลหลัก vejdanta-data-v071.js กรุณาตรวจชื่อไฟล์ใน GitHub</div>':''}${DATA_ISSUES.length?'<div class="info warn">⚠️ พบปัญหาโครงสร้างข้อมูล '+esc(DATA_ISSUES.join(' · '))+'</div>':''}${searchBox()}<div class="quick"><button class="tile primary" data-act="go" data-id="scan"><span class="ti">📷</span><span><strong>สแกน / ถ่ายภาพ</strong><small>เลือกรูปทดลอง · ยังไม่วิเคราะห์ด้วย AI</small></span></button><button class="tile" data-act="go" data-id="library"><span class="ti">🔎</span><span><strong>ค้นหาสารานุกรม</strong><small>ค้นหาจากรายการตัวอย่าง</small></span></button><button class="tile" data-act="go" data-id="favorites"><span class="ti">⭐</span><span><strong>รายการโปรด</strong><small>บันทึกเครื่องมือที่จำยาก</small></span></button><button class="tile" data-act="go" data-id="profile"><span class="ti">👤</span><span><strong>คลังส่วนตัว</strong><small>แก้ชื่อผู้ใช้และข้อมูล</small></span></button></div>${heading('🦷 หมวดทันตกรรม (16 หมวด)','go-categories')}<div class="cats">${CATS.slice(0,8).map(catTile).join('')}</div>${heading('📚 เครื่องมือแนะนำ','go-library')}<div class="items">${['round','kfile','zirconia','elevator'].map(id=>item(DATA.find(d=>d.id===id))).join('')}</div><div class="actions" style="margin-top:12px"><button class="btn white" data-act="go" data-id="quiz">📝 ฝึกจำเครื่องมือ</button><button class="btn white" data-act="go" data-id="checklists">🧰 เช็กลิสต์เตรียมเครื่องมือ</button></div><div class="info">✅ <strong>พร้อมทดลอง:</strong> ค้นหา ${DATA.length} รายการ, เปิด 16 หมวด, ทดลองเช็กลิสต์ 7 งาน, บันทึกรายการโปรดและชื่อเรียกในคลินิกภายในเบราว์เซอร์<br>🕘 <strong>ยังไม่พร้อม:</strong> วิเคราะห์ภาพด้วย AI, อ่าน OCR และเชื่อมทะเบียนผู้ผลิตจริง</div>`}
+function categories(){return `${heading('หมวดทันตกรรมทั้ง 16 หมวด')}<p class="subtle">แตะหมวดเพื่อเปิดเครื่องมือที่เกี่ยวข้อง แต่ละหมวดมีรายการตัวอย่างต่างกัน</p><div class="cats">${CATS.map(catTile).join('')}</div>`}
+function categoryPage(){const c=catBy(category);const rows=DATA.filter(d=>d.cats.includes(category));return `<div class="topline"><button class="back" data-act="go" data-id="categories">‹ หมวดทั้งหมด</button></div>${heading((c?c[1]+' '+esc(c[2]):'ไม่พบหมวด'))}<p class="subtle">${c?esc(c[3]):''} · มีข้อมูลตัวอย่าง ${rows.length} รายการ</p><div class="items">${rows.map(item).join('')||'<div class="empty">หมวดนี้ยังไม่มีรายการตัวอย่าง</div>'}</div>`}
+function normalizeQuery(v){return String(v||'').normalize('NFKC').toLocaleLowerCase('th').replace(/[\s_‐‑–—-]+/g,'').trim()}
+function matches(){const terms=String(search||'').trim().split(/\s+/).map(normalizeQuery).filter(Boolean);return DATA.filter(d=>{if(!terms.length)return true;const fields=[d.en,d.th,d.desc,d.form,d.compat,d.check,d.safety,d.id,...d.cats.flatMap(k=>[catBy(k)?.[2]||'',catBy(k)?.[3]||'']),...aliasOf(d.id),...(CONTENT_METADATA[d.id]?.searchAliases||[])].map(normalizeQuery);const joined=fields.join('');return terms.every(term=>fields.some(f=>f.includes(term))||joined.includes(term));})}
+function documentReferences(d){const m=CONTENT_METADATA[d.id]||{};const refs=(m.referenceIds||[]).map(id=>REFERENCE_LIBRARY[id]).filter(Boolean);return `<section class="guide"><h3>📚 สถานะเอกสารและการตรวจทาน</h3><p><span class="review-chip">รอผู้เชี่ยวชาญตรวจทาน · ยังไม่รับรองข้อบ่งใช้</span></p><p class="subtle">คู่มือผู้ผลิต (IFU) เฉพาะรุ่น: ยังไม่ยืนยัน · แหล่งอ้างอิงทั่วไปไม่ยืนยันขนาด รุ่น หรือวิธีใช้อุปกรณ์ชิ้นนี้</p>${refs.length?`<h4>แหล่งอ้างอิงประกอบ (ไม่ใช่ IFU)</h4><ul class="reference-list">${refs.map(r=>`<li><a href="${esc(r.url)}" target="_blank" rel="noopener noreferrer">${esc(r.title)}</a><div class="subtle">${esc(r.scope)}</div></li>`).join('')}</ul>`:'<p class="subtle">ยังไม่มีแหล่งอ้างอิงจำเพาะที่บันทึกไว้สำหรับรายการนี้</p>'}</section>`}
+
+function library(){const rows=matches();return `${heading('🔍 ค้นหาสารานุกรม')}${searchBox()}<p class="subtle">${rows.length} รายการจากฐานข้อมูลเรียนรู้ ${DATA.length} รายการ</p><div class="items">${rows.map(item).join('')||'<div class="empty">ไม่พบรายการ ลองค้นชื่อภาษาอังกฤษหรือคำอื่น</div>'}</div>`}
+function favorites(){const rows=DATA.filter(d=>state.favorites.includes(d.id));return `<div class="topline"><button class="back" data-act="go" data-id="home">‹ กลับหน้าแรก</button></div>${heading('⭐ รายการโปรด')}<p class="subtle">บันทึกไว้เฉพาะเบราว์เซอร์นี้</p><div class="items">${rows.map(item).join('')||'<div class="empty">ยังไม่มีรายการโปรด ลองเปิดเครื่องมือแล้วแตะ ⭐ บันทึก</div>'}</div>`}
+function detailPage(){const d=DATA.find(d=>d.id===detail);if(!d)return '<div class="empty">ไม่พบรายการ</div>';const fav=state.favorites.includes(d.id);return `<div class="topline"><button class="back" data-act="back">‹ กลับ</button><span class="tag">รายการตัวอย่างเพื่อการศึกษา</span></div>${toolPhoto(d)}<div class="detailtitle">${esc(d.en)}</div><div class="subtle">${esc(d.th)}</div><div class="tags">${d.cats.map(k=>`<span class="tag">${esc(catBy(k)?.[2]||k)}</span>`).join('')}</div><div class="actions"><button class="btn ${fav?'ghost':''}" data-act="favorite" data-id="${d.id}">${fav?'★ บันทึกแล้ว':'☆ บันทึกในโปรด'}</button><button class="btn white" data-act="go" data-id="scan">📷 เพิ่มภาพประกอบ</button></div><div class="card"><div class="sectiontitle">📖 ข้อมูลทั่วไป</div><p style="font-size:13px;line-height:1.8">${esc(d.desc)}</p><div class="datagrid"><div>ชื่ออังกฤษ</div><div>${esc(d.en)}</div><div>ชื่อไทย</div><div>${esc(d.th)}</div><div>รูปทรง / วัสดุ</div><div>${esc(d.form)}</div><div>ชนิดก้าน / ระบบ</div><div>${esc(d.compat)}</div><div>REF / Serial / ISO</div><div>ยังไม่ได้เชื่อมข้อมูลผู้ผลิต</div></div>${GUIDES[d.id]?`<section class="guide"><h3>📘 วิธีใช้และเตรียมเครื่องมือ</h3><p class="subtle">เพื่อการเรียนรู้สำหรับผู้ช่วยทันตกรรม ไม่ใช่ขั้นตอนให้ทำหัตถการด้วยตนเอง</p><h4>🦷 ใช้ทำอะไร</h4><p>${esc(GUIDES[d.id].how)}</p><h4>🧰 ผู้ช่วยควรเตรียมอะไร</h4><p>${esc(GUIDES[d.id].prep)}</p><h4>🔎 ตรวจสอบก่อนส่งเครื่องมือ</h4><p>${esc(GUIDES[d.id].check)}</p></section>`:''}${Object.entries(RELATIONS).filter(([key,ids])=>ids.includes(d.id)).length?`<section class="guide"><h3>🧰 เช็กลิสต์ที่เกี่ยวข้อง</h3><div class="actions">${Object.entries(RELATIONS).filter(([key,ids])=>ids.includes(d.id)).map(([key])=>{const c=CHECKLISTS.find(x=>x.id===key);return c?`<button class="btn white small" data-act="opencheck" data-id="${esc(key)}">${esc(c.icon)} ${esc(c.name)}</button>`:''}).join('')}</div><p class="subtle">เป็นการเชื่อมโยงเพื่อฝึกทบทวน ไม่ใช่รายการเครื่องมือที่จำเป็นสำหรับทุกเคส</p></section>`:''}${DEEP_NOTES[d.id]?`<section class="guide"><h3>📗 ข้อมูลเชิงลึกสำหรับผู้ช่วยทันตกรรม</h3><span class="review-chip">ตัวอย่างเพื่อการศึกษา · รอผู้เชี่ยวชาญตรวจทาน</span><h4>🔎 จุดสังเกตเพื่อแยกชนิด</h4><p>${esc(DEEP_NOTES[d.id].identify)}</p><h4>🧰 สิ่งที่ผู้ช่วยควรตรวจเตรียม</h4><p>${esc(DEEP_NOTES[d.id].assist)}</p><h4>⚠️ ข้อผิดพลาดที่ควรระวัง</h4><p>${esc(DEEP_NOTES[d.id].pitfall)}</p><h4>📚 แหล่งข้อมูลสำหรับตรวจสอบต่อ</h4><p><a href="${esc(DEEP_NOTES[d.id].sourceUrl)}" target="_blank" rel="noopener noreferrer">${esc(DEEP_NOTES[d.id].sourceName)} ↗</a></p><p class="subtle">ข้อมูลนี้เป็นแนวทางเรียนรู้ ไม่ใช่การรับรองเครื่องมือหรือคำสั่งปฏิบัติต่อผู้ป่วย</p></section>`:''}${documentReferences(d)}<span class="review-chip">ข้อมูลรายการนี้ยังรอผู้เชี่ยวชาญตรวจทาน</span><div class="sectiontitle">🔍 สิ่งที่ควรตรวจสอบ</div><p class="subtle" style="font-size:13px;line-height:1.7">${esc(d.check)}</p><div class="info warn"><strong>ข้อควรระวัง:</strong> ${esc(d.safety)} ข้อมูลนี้ไม่แทนคำสั่งทันตแพทย์หรือคู่มือผู้ผลิต (IFU)</div><hr class="thin"><div class="sectiontitle">🏷️ ชื่อที่คลินิกใช้เรียก</div><div class="tags">${aliasOf(d.id).map(a=>`<span class="tag">${esc(a)}</span>`).join('')||'<span class="subtle">ยังไม่มีชื่อเรียกส่วนตัว</span>'}</div><form id="aliasForm"><label class="fieldlabel" for="aliasInput">เพิ่มชื่อเรียกในคลินิก (บันทึกเฉพาะเครื่องนี้)</label><div class="searchbar"><input class="field" id="aliasInput" maxlength="60" required placeholder="เช่น ชื่อที่เรียกกันในคลินิก"/><button class="btn" type="submit">เพิ่ม</button></div></form>${aliasOf(d.id).length?`<button class="btn ghost small" style="margin-top:12px" data-act="clearalias" data-id="${d.id}">ล้างชื่อเรียกทั้งหมด</button>`:''}</div><div class="footer">ข้อมูลรายการยังรอการตรวจทานจากผู้เชี่ยวชาญ ไม่ใช่ข้อมูลยืนยันรุ่นหรือข้อบ่งใช้เฉพาะผลิตภัณฑ์</div>`}
+function scan(){return `${heading('📷 หน้าสแกนภาพ')}<div class="card"><div class="info warn"><strong>DEMO v0.8.0:</strong> หน้านี้เลือกภาพหรือเปิดกล้องของมือถือเพื่อแสดงภาพได้ แต่ยังไม่มี AI Vision หรือ OCR วิเคราะห์ภาพจริง และจะไม่แสดงผลระบุชนิดปลอม</div><label class="fieldlabel" for="imageInput">เลือกรูปเครื่องมือ / ถ่ายภาพด้วยมือถือ</label><input class="field" id="imageInput" type="file" accept="image/*" capture="environment"/><div id="previewBox">${imageUrl?`<img class="photo" src="${imageUrl}" alt="ภาพตัวอย่างที่เลือก"/>`:'<div class="empty">🦷<br>ยังไม่ได้เลือกรูปภาพ</div>'}</div><div class="actions" style="margin-top:12px"><button class="btn ghost" data-act="clearimage">ล้างภาพ</button><button class="btn" data-act="go" data-id="library">ค้นหาเครื่องมือด้วยชื่อแทน</button></div><div class="sectiontitle">ฟีเจอร์รุ่นถัดไป</div><ul class="bullets"><li>จำแนกเครื่องมือ Dental Bur / Handpiece / วัสดุ ด้วย AI</li><li>OCR อ่านฉลาก REF, LOT, Serial, UDI หรือ ISO เมื่อมีข้อมูล</li><li>แสดงระดับความเชื่อมั่นและหลักฐานจากผู้ผลิต</li></ul></div>`}
+function profile(){return `${heading('👤 โปรไฟล์ผู้ใช้งาน')}<div class="info"><strong>📊 รายงานคุณภาพฐานข้อมูล v0.7.1</strong><br>ทั้งหมด ${QUALITY_REPORT.total} รายการ · รอตรวจทาน ${QUALITY_REPORT.pending} รายการ · มีเอกสารทั่วไปประกอบ ${QUALITY_REPORT.withBackgroundSources} รายการ · ยืนยัน IFU เฉพาะรุ่น ${QUALITY_REPORT.withManufacturerIfu} รายการ<br><small>ตัวเลขอ้างอิงทั่วไปไม่ใช่การอนุมัติใช้งานทางคลินิก</small></div><div class="card"><p class="subtle">ชื่อบัญชีสำหรับสาธิตสามารถเปลี่ยนได้ ข้อความต้อนรับหน้าแรกจะเปลี่ยนตาม</p><form id="nameForm"><label class="fieldlabel" for="nameInput">ชื่อผู้ใช้</label><input class="field" id="nameInput" maxlength="40" value="${esc(state.name)}" required/><div style="margin-top:10px"><button class="btn" type="submit">บันทึกชื่อ</button></div></form><hr class="thin"><div class="sectiontitle">ข้อมูลส่วนตัวในเดโม</div><div class="datagrid"><div>รายการโปรด</div><div>${state.favorites.length} รายการ</div><div>ชื่อเรียกคลินิก</div><div>${Object.values(state.aliases).filter(Array.isArray).reduce((a,b)=>a+b.length,0)} ชื่อ</div><div>ที่จัดเก็บ</div><div>LocalStorage ในเบราว์เซอร์</div><div>บัญชีออนไลน์</div><div>ยังไม่รองรับ</div></div><div class="actions" style="margin-top:15px"><button class="btn ghost" data-act="export">⬇ สำรองข้อมูล JSON</button><button class="btn white" data-act="reset">ล้างข้อมูลเดโม</button></div><hr class="thin"><div class="sectiontitle">📥 นำเข้าข้อมูลส่วนตัวจากไฟล์สำรอง</div><p class="backup-note">รองรับไฟล์ JSON ที่ส่งออกจาก VEJDANTA เท่านั้น ระบบจะแสดงจำนวนรายการก่อนให้ยืนยันการแทนที่ และไม่อัปโหลดข้อมูลขึ้นเซิร์ฟเวอร์</p><label class="fieldlabel" for="backupInput">เลือกไฟล์สำรอง .json (สูงสุด 256 KB)</label><input class="backup-file" id="backupInput" type="file" accept=".json,application/json"><p class="backup-note">ควรเก็บไฟล์สำรองไว้ในที่ปลอดภัย หากล้างข้อมูลเว็บไซต์หรือย้ายอุปกรณ์ ข้อมูลในเบราว์เซอร์เดิมอาจหายได้</p></div><div class="info">🔒 ข้อมูลชื่อผู้ใช้ รายการโปรด และชื่อเรียกจะอยู่ในเบราว์เซอร์นี้ ไม่ส่งไปยังเซิร์ฟเวอร์ แต่ข้อมูลอาจหายเมื่อมีการล้างข้อมูลเว็บไซต์หรือใช้โหมดส่วนตัว</div>`}
+function render(){ $('header').innerHTML=renderHeader();$('nav').innerHTML=nav();$('main').innerHTML=page==='home'?home():page==='categories'?categories():page==='category'?categoryPage():page==='library'?library():page==='detail'?detailPage():page==='favorites'?favorites():page==='scan'?scan():page==='profile'?profile():page==='quiz'?quizPage():page==='checklists'?checklistPage():home();document.title='เวชทันตะ | VEJDANTA Demo v0.8.0'}
+let previousPage='library';document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,id=b.dataset.id;if(a==='opencheck'){selectedChecklist=id;go('checklists')}else if(a==='checkpick'){selectedChecklist=id;render();window.scrollTo(0,0)}else if(a==='clearcheck'){checklistMarks[selectedChecklist]=[];render();toast('ล้างเครื่องหมายแล้ว')}else if(a==='answer'){quizChosen=b.dataset.answer;render()}else if(a==='nextquiz'){quizIndex++;quizChosen=null;render()}else if(a==='go')go(id);else if(a==='go-categories')go('categories');else if(a==='go-library')go('library');else if(a==='category'){category=id;page='category';render();window.scrollTo(0,0)}else if(a==='detail'){previousPage=page;detail=id;page='detail';render();window.scrollTo(0,0)}else if(a==='back'){if(previousPage==='category'){page='category';render()}else go(previousPage)}else if(a==='favorite'){if(state.favorites.includes(id))state.favorites=state.favorites.filter(x=>x!==id);else state.favorites.push(id);persist();render();toast('บันทึกการเปลี่ยนแปลงรายการโปรดแล้ว')}else if(a==='clearalias'){if(confirm('ล้างชื่อเรียกส่วนตัวทั้งหมดของรายการนี้?')){delete state.aliases[id];persist();render()}}else if(a==='clearimage'){if(imageUrl){URL.revokeObjectURL(imageUrl);imageUrl=null}render()}else if(a==='export'){const blob=new Blob([JSON.stringify({format:'VEJDANTA_USER_BACKUP',schemaVersion:1,exportedAt:new Date().toISOString(),name:state.name,favorites:state.favorites,aliases:state.aliases},null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),lnk=document.createElement('a');lnk.href=url;lnk.download='vejdanta-backup.json';lnk.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}else if(a==='reset'){if(confirm('ล้างชื่อผู้ใช้ รายการโปรด และชื่อเรียกที่บันทึกในเดโมทั้งหมด?')){state={name:'Userdemo',favorites:[],aliases:{}};persist();render();toast('ล้างข้อมูลแล้ว')}}});
+document.addEventListener('submit',e=>{if(e.target.id==='searchForm'){e.preventDefault();search=($('searchInput')?.value||'').trim();go('library')}else if(e.target.id==='nameForm'){e.preventDefault();const v=$('nameInput').value.trim();if(!v)return;state.name=v.slice(0,40);persist();render();toast('เปลี่ยนชื่อผู้ใช้เรียบร้อย')}else if(e.target.id==='aliasForm'){e.preventDefault();const v=$('aliasInput').value.trim();if(!v||!detail)return;const list=aliasOf(detail);if(list.some(x=>x.toLocaleLowerCase('th')===v.toLocaleLowerCase('th'))){toast('มีชื่อนี้แล้ว');return}state.aliases[detail]=[...list,v.slice(0,60)];persist();render();toast('บันทึกชื่อเรียกในคลินิกแล้ว')}});
+// v0.7.1: File upload is processed locally. No patient data, no network transfer.
+function validateBackup(data){
+ if(!data||typeof data!=='object'||Array.isArray(data))throw Error('รูปแบบ JSON ไม่ถูกต้อง');
+ if(data.format!==undefined&&data.format!=='VEJDANTA_USER_BACKUP')throw Error('ไม่ใช่ไฟล์สำรอง VEJDANTA');
+ if(!('name' in data)&&!('favorites' in data)&&!('aliases' in data))throw Error('ไม่พบข้อมูลสำรอง VEJDANTA');
+ if(data.schemaVersion!==undefined&&data.schemaVersion!==1)throw Error('เวอร์ชันไฟล์สำรองยังไม่รองรับ');
+ if(data.name!==undefined&&typeof data.name!=='string')throw Error('ชื่อผู้ใช้ไม่ถูกต้อง');
+ if(data.favorites!==undefined&&!Array.isArray(data.favorites))throw Error('รายการโปรดไม่ถูกต้อง');
+ if(data.aliases!==undefined&&(!data.aliases||typeof data.aliases!=='object'||Array.isArray(data.aliases)))throw Error('ข้อมูลชื่อเรียกไม่ถูกต้อง');
+ const name=String(data.name||'Userdemo').trim().slice(0,40)||'Userdemo';
+ const favorites=[...new Set((data.favorites||[]).filter(id=>typeof id==='string'&&DATA.some(d=>d.id===id)))].slice(0,DATA.length);
+ const aliases={};let count=0;
+ for(const [id,list] of Object.entries(data.aliases||{})){
+   if(!DATA.some(d=>d.id===id))continue;
+   if(!Array.isArray(list))throw Error('รูปแบบชื่อเรียกไม่ถูกต้อง');
+   const cleaned=[...new Set(list.filter(s=>typeof s==='string').map(s=>s.trim().slice(0,60)).filter(Boolean))].slice(0,30);
+   if(cleaned.length){aliases[id]=cleaned;count+=cleaned.length;}
+ }
+ return {name,favorites,aliases,aliasCount:count};
+}
+async function importBackupFile(file){
+ if(!file)return;
+ if(file.size>256*1024){toast('ไฟล์ใหญ่เกิน 256 KB');return}
+ if(!/\.json$/i.test(file.name)){toast('โปรดเลือกไฟล์ JSON');return}
+ try{
+  const content=await file.text();const input=JSON.parse(content);const cleaned=validateBackup(input);
+  if(!confirm('นำเข้าชื่อ '+cleaned.name+' · รายการโปรด '+cleaned.favorites.length+' รายการ · ชื่อเรียก '+cleaned.aliasCount+' ชื่อ?\nข้อมูลส่วนตัวเดิมในเบราว์เซอร์นี้จะถูกแทนที่'))return;
+  state={name:cleaned.name,favorites:cleaned.favorites,aliases:cleaned.aliases};persist();render();toast('นำเข้าข้อมูลส่วนตัวสำเร็จ');
+ }catch(err){toast('นำเข้าไม่ได้: '+String(err.message||'ไฟล์ไม่ถูกต้อง').slice(0,80))}
+}
+document.addEventListener('change',e=>{if(e.target.matches('[data-check]')){const id=e.target.dataset.check;const n=Number(e.target.dataset.step);const prior=checklistMarks[id]||[];checklistMarks[id]=e.target.checked?[...new Set([...prior,n])]:prior.filter(x=>x!==n);const c=CHECKLISTS.find(x=>x.id===id);const p=$('progressText');if(p&&c)p.textContent='ทำเครื่องหมายแล้ว '+checklistMarks[id].length+' / '+c.tasks.length;return}if(e.target.id==='backupInput'){const file=e.target.files?.[0];importBackupFile(file);return}if(e.target.id==='imageInput'){const file=e.target.files?.[0];if(!file)return;if(!file.type.startsWith('image/')){toast('กรุณาเลือกรูปภาพ');return}if(imageUrl)URL.revokeObjectURL(imageUrl);imageUrl=URL.createObjectURL(file);const box=$('previewBox');if(box)box.innerHTML=`<img class="photo" alt="ภาพที่เลือก" src="${imageUrl}"><p class="mini">ภาพนี้แสดงเฉพาะในเครื่อง ไม่ส่งไปวิเคราะห์ AI</p>`}});
+try { render(); } catch (err) { console.error('VEJDANTA startup:', err); document.getElementById('main').innerHTML='<div class="card" style="margin:24px"><h2>⚠️ ไม่สามารถเปิดสารานุกรมได้</h2><p>เกิดข้อผิดพลาดในการโหลดข้อมูล กรุณารายงานเวอร์ชัน v0.8.0 ให้ผู้พัฒนาตรวจสอบ</p></div>'; }
+</script>
+<script src="vejdanta-review-v080.js"></script>
+</body></html>
