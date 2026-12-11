@@ -42,16 +42,30 @@ function monthlyStyles(){if(document.getElementById('v90-style'))return;const s=
 .v91-topline{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:8px 0 12px}.v91-topline .v91-month{flex:1 1 220px;min-width:0}.v91-topline label{display:block;font-size:12px;margin-bottom:4px}.v91-status{flex:0 0 auto;font-size:11px;white-space:nowrap;padding:5px 10px;border-radius:999px;background:#e4f0fb;color:#28649a;font-weight:650}.v91-history{border:1px solid #cee4f7;border-radius:12px;background:#fff;padding:10px;margin-top:10px}.v91-history summary{cursor:pointer;font-weight:700;color:#116bc3}.v91-history .v90-line{align-items:start}.v91-toolbox{margin:12px 0}.v91-toolbox h3{margin:0 0 6px}.v91-compact-status{font-weight:700;font-size:13px;color:#164d7d}.v91-item-record{padding:9px 0;border-bottom:1px solid #e2eef9}.v91-item-record:last-child{border-bottom:0}.v91-note{overflow-wrap:anywhere}.v91-history-btn{padding:7px 10px}.v91-history:open{background:#fbfdff}.v90-edit .v90-fields{grid-template-columns:1fr}.v90-edit label{display:block;font-size:12px;font-weight:650}.v90-edit label .v90-input{display:block;margin-top:5px}
 @media(max-width:450px){.v90-fields{grid-template-columns:1fr}.v90-line{align-items:flex-start}.v90-line .v90-btn{padding:7px}}
 
-/* v0.9.3: month selector and status each receive their own row, no overlap on iPad */
-.v91-topline{display:grid!important;grid-template-columns:minmax(0,1fr)!important;align-items:start!important;gap:5px!important}
-.v91-topline .v91-month{width:100%!important;min-width:0!important;max-width:100%!important;flex:none!important}
-.v91-topline .v91-month .v90-input{width:100%!important;max-width:100%!important;box-sizing:border-box!important;display:block!important}
-.v91-topline .v91-status{position:static!important;display:inline-flex!important;width:max-content!important;max-width:100%!important;justify-self:start!important;white-space:normal!important;flex:none!important;padding:3px 8px!important;font-size:11px!important}
-.v90-card,.v90-card *{box-sizing:border-box}
-.v90-card{max-width:100%;min-width:0;overflow-wrap:anywhere}
-.v90-card .v90-bar{min-width:0;max-width:100%}
+/* v0.9.3 iPad layout hotfix: single-column, constrain the actual native month input */
+.v90-card { width:100%;max-width:100%;min-width:0;overflow-x:clip;overflow-wrap:anywhere; }
+.v90-card, .v90-card * { box-sizing:border-box; }
+.v91-topline { display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;margin:8px 0 12px!important; }
+.v91-topline .v91-month { display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;flex:none!important; }
+.v91-topline .v91-month label { display:block!important;margin-bottom:6px!important; }
+.v91-topline .v91-month input[type="month"] {
+ display:block!important;position:static!important;
+ width:100%!important;min-width:0!important;max-width:100%!important;
+ inline-size:100%!important;max-inline-size:100%!important;
+ margin:0!important;padding:10px 12px!important;
+ box-sizing:border-box!important;overflow:hidden!important;
+ font-size:16px!important;
+}
+.v91-topline .v91-status { position:static!important;float:none!important;
+ display:table!important;clear:both!important;width:auto!important;
+ max-width:100%!important;margin:8px 0 0!important;
+ padding:4px 9px!important;white-space:normal!important;
+ font-size:11px!important;line-height:1.4!important; }
+.v90-card .v90-bar { display:flex!important;flex-wrap:wrap!important;width:100%;min-width:0;max-width:100%; }
+.v90-card .v90-bar .v90-btn { max-width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere; }
 .v90-card .v90-line{min-width:0;flex-wrap:wrap}
 .v90-card .v90-input{max-width:100%;min-width:0}
+@media(max-width:600px){.v90-card{padding:12px}.v90-card .v90-bar .v90-btn{flex:1 1 170px}}
 `;document.head.appendChild(s)}
 function stockHtml(){const m=validMonth(book.stockMonth)?book.stockMonth:monthNow(),r=stockRecord(m),closed=!!r?.closedAt,live=stockData(),snap=closed?r.rows||[]:r?.rows||[],seen=new Set(snap.map(x=>x.id));const rows=closed?snap:[...live.map(v=>{const existing=snap.find(x=>x.id===v.id);return existing||{id:v.id,toolId:v.toolId,iso:v.iso,length:v.length,unit:v.unit,location:v.location,lot:v.lot,baseline:v.qty,counted:null,updatedAt:null}}),...snap.filter(x=>!live.some(v=>v.id===x.id))];const pending=rows.filter(x=>x.counted===null).length;const prev=previousMonth(m),prior=book.stock[prev],canCarry=!closed&&!!prior?.closedAt&&Array.isArray(prior.rows)&&prior.rows.length>0&&!(r?.rows?.length),canStart=!closed&&!prior?.closedAt&&!r?.rows?.length&&live.length>0;
 return `<section id="v90-stock" class="v90-card"><h3>📅 ทะเบียนตรวจนับสต๊อกรายเดือน · v0.9.3</h3><p class="v90-small">ตรวจนับเป็นรายเดือนและเก็บประวัติแยกแฟ้ม · ไม่ล้างยอดสต๊อกจริง · ไม่แทนทะเบียนคลินิกทางการ</p>
