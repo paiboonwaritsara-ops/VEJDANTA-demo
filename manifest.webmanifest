@@ -1,9 +1,9 @@
 {
-  "name": "VEJDANTA | เวชทันตะ (DEMO)",
+  "name": "VEJDANTA | เวชทันตะ (DEMO v0.9.7)",
   "short_name": "VEJDANTA",
-  "description": "สารานุกรมการเรียนรู้ทางทันตกรรม เดโม",
+  "description": "สารานุกรมทันตกรรมและระบบสต๊อกรายเดือน รุ่นทดลอง v0.9.7",
   "lang": "th",
-  "start_url": "./preview096.html",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "background_color": "#eff8ff",
