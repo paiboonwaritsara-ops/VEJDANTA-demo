@@ -1,0 +1,2 @@
+VEJDANTA v1.2.6 แก้ข้อความเวอร์ชันที่ค้าง Ver. 1.2.0 ในหน้า Home และหน้าสแกน และปรับ cache-busting ของ JavaScript เป็น 1262
+อัปโหลดไฟล์ชุดนี้ทับโฟลเดอร์หลักของ GitHub Pages โดยคงข้อมูลใน localStorage เดิม
