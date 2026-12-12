@@ -1,7 +1,7 @@
 {
-  "name": "VEJDANTA | เวชทันตะ (DEMO v1.2.9)",
+  "name": "VEJDANTA | เวชทันตะ (DEMO v1.3.0)",
   "short_name": "VEJDANTA",
-  "description": "สารานุกรมทันตกรรมและระบบสต๊อกรายเดือน รุ่นทดลอง v1.2.9",
+  "description": "สารานุกรมทันตกรรมและระบบสต๊อกรายเดือน รุ่นทดลอง v1.3.0",
   "lang": "th",
   "start_url": "./index.html",
   "scope": "./",
