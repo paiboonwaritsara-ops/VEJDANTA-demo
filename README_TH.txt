@@ -1,3 +1,9 @@
+VEJDANTA v1.5.4 · Extraction Forceps Catalog
+เพิ่ม F150 / F151 รวม 72 รายการ พร้อมกรอบเทียบกลุ่มฟันบน/ล่าง ไม่ใช่ IFU หรือคำแนะนำการเลือกใช้กับผู้ป่วย
+ใช้ PATCH เฉพาะบนฐาน v1.5.3 ที่อัปโหลดครบ คงโลโก้และไฟล์เดิม สำรอง JSON ก่อนอัปเดต (ประวัติแยกใน localStorage)
+แตก ZIP อัปโหลด 5 ไฟล์ที่ root ของ main แล้วเปิด preview154.html
+Commit: Add VEJDANTA v1.5.4 extraction forceps catalog
+
 VEJDANTA v1.5.3 · Suturing Instrument Catalog
 เพิ่ม NHMH / NHM / S17 / S18 รวม 70 รายการ พร้อมเทียบรุ่นคีมจับเข็มและกรรไกร Iris จากผู้ผลิต
 ไม่รับรองว่าใช้แทนกันได้ ไม่ใช่ IFU ข้อมูลรอตรวจทานทางคลินิก ภาพผ่านลิงก์ออนไลน์
