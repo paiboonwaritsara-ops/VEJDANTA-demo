@@ -1,3 +1,13 @@
+VEJDANTA v1.5.8 · Firebase Activation Preparation / Offline Fix
+ฐาน v1.5.7 · PATCH 10 ไฟล์ · สารานุกรม 72 รายการ · ไม่แก้โลโก้หรือ localStorage keys
+แก้ SW ให้เก็บ preview158.html ตรงรุ่น และให้ไฟล์ตั้งค่าบัญชีโหลดจากเครือข่ายโดยไม่ใช้แคชเก่า หากโหลดไม่ได้จะปิดบัญชีออนไลน์อย่างปลอดภัย; offline data ยังอยู่ในเครื่อง
+ตั้งค่า Firebase Project และ Web App ของเจ้าของ เปิด Authentication > Email/Password, password policy ขั้นต่ำ 12 ตัวอักษร, email enumeration protection, ตรวจอีเมลยืนยัน/รีเซ็ตและโควตา
+แก้เฉพาะ vejdanta-auth-config-v158.js: enabled:true และ apiKey เป็น Firebase Web API key จาก Web App ของตนเอง ห้ามใส่ service account, admin secret, รหัสผ่าน หรือ token
+ทดสอบด้วยบัญชีทดสอบ: สมัคร, ยืนยันอีเมล, ตรวจการยืนยัน, เข้าสู่ระบบ, ออกจากระบบ, ลืมรหัสผ่าน; token อยู่ในหน่วยความจำ ไม่แยกข้อมูลในเครื่องตามบัญชี ยังไม่ซิงก์ข้อมูล
+ยังไม่มีโครงการ Firebase ที่ยืนยันได้ จึงปิดระบบออนไลน์เป็นค่าเริ่มต้นและยังไม่ได้ทดสอบบัญชีจริง; ห้ามเปิดใช้กับผู้ใช้ทั่วไปก่อนตรวจความปลอดภัย
+สำรอง JSON ก่อนอัปเดต; แตก ZIP อัปโหลดไฟล์ใน root ของ main บนฐาน v1.5.7 ที่อัปโหลดครบ เปิด preview158.html ออนไลน์จนพร้อมออฟไลน์ แล้วทดสอบใหม่
+Commit: Fix VEJDANTA v1.5.8 offline cache and Firebase activation
+
 VEJDANTA v1.5.7 · Account Preparation Phase 3
 ฐาน v1.5.6 · PATCH 10 ไฟล์ · สารานุกรม 72 รายการ · คงข้อมูลและโลโก้เดิม
 เปิดโปรไฟล์ > บัญชีออนไลน์ Phase 3; ค่าเริ่มต้นปิดการเชื่อมต่อ ไม่มีการส่งข้อมูล ไม่มีบัญชีจำลอง
