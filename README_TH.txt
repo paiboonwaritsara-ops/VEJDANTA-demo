@@ -1,3 +1,12 @@
+VEJDANTA v1.5.7 · Account Preparation Phase 3
+ฐาน v1.5.6 · PATCH 10 ไฟล์ · สารานุกรม 72 รายการ · คงข้อมูลและโลโก้เดิม
+เปิดโปรไฟล์ > บัญชีออนไลน์ Phase 3; ค่าเริ่มต้นปิดการเชื่อมต่อ ไม่มีการส่งข้อมูล ไม่มีบัญชีจำลอง
+เปิดใช้งานจริงภายหลัง: สร้าง Firebase Project และ Web App ที่เจ้าของควบคุม เปิด Authentication > Email/Password และกำหนด password policy ขั้นต่ำ 12 ตัวอักษร เปิด email enumeration protection และตั้งค่าอีเมลยืนยัน/รีเซ็ตรหัสผ่าน ตรวจ API key restrictions และโควตาให้เหมาะสม ตั้ง enabled:true และ apiKey เป็น Web API key ใน vejdanta-auth-config-v157.js เท่านั้น ห้ามใส่ admin secret หรือ service account ใน GitHub ทดสอบกับบัญชีทดสอบก่อนเปิดสาธารณะ
+การเข้าสู่ระบบใช้ Firebase Auth REST API; token อยู่ในหน่วยความจำจนรีโหลด/หมดอายุ/ออกจากระบบ ไม่เก็บรหัสผ่านหรือ token ใน LocalStorage ไม่แยกข้อมูลเครื่องตามบัญชี ไม่ใช่ระบบล็อกข้อมูลในเครื่อง ไม่ซิงก์ข้อมูล ไม่ส่งข้อมูลผู้ป่วย
+การเปลี่ยน config ต้องอัปเดตเลข query ของ config ใน HTML ทั้งสองไฟล์และรายการ ASSETS ใน SW และเปลี่ยนชื่อ CACHE เพื่อให้ผู้ใช้ได้รับการตั้งค่าใหม่ (หรือทำแพตช์เวอร์ชันถัดไป)
+ต้องอัปโหลด v1.5.6 ครบก่อน ตรวจสำรอง 17 ส่วน และออฟไลน์จริงบน iPad
+Commit: Add VEJDANTA v1.5.7 account preparation phase 3
+
 VEJDANTA v1.5.6 · Personal Backup Phase 2
 ฐาน v1.5.5 · PATCH 8 ไฟล์ · สารานุกรม 72 รายการ · คงโลโก้และ localStorage เดิม
 โปรไฟล์ > สำรองและกู้คืนข้อมูลทั้งหมด 17 ส่วน (เพิ่มประวัติการเข้าชมสูงสุด 20 รายการ)
