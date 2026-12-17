@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#0a376a" />
+<meta name="description" content="VEJDANTA เวชทันตะ สารานุกรมทันตกรรม สต๊อกและแฟ้มรายเดือน (DEMO v1.8.6)" />
+<title>VEJDANTA | เวชทันตะ DEMO · Ver. 1.8.6</title>
+<link rel="icon" href="./favicon.ico?v=119-blue-restore-1" sizes="any" />
+<link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=119-blue-restore-1" />
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=119-blue-restore-1" />
+<link rel="manifest" href="./manifest.webmanifest?v=119-blue-restore-1" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="VEJDANTA" />
+<link rel="stylesheet" href="./vejdanta-ui-v140.css?v=1401" />
+<link rel="stylesheet" href="./vejdanta-watermark-v181.css?v=1811" />
+<style>
+.cryer {margin:16px 0;padding:14px;border:1px solid #9dc9ec;background:#f2f8ff;border-radius:18px;color:#123860;font-size:17px}
+.cryer summary {font-size:21px;font-weight:750;cursor:pointer;padding:10px}
+.cryer-tabs {display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.cryer button,.cryer a {display:inline-block;font:inherit;font-weight:650;min-height:48px;color:#07569c;background:white;border:1px solid #8cbbe2;border-radius:12px;padding:10px 14px;cursor:pointer}
+.cryer button[aria-pressed=true] {background:#09559e;color:white}
+.cryer-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,255px),1fr));gap:14px}
+.cryer-card {min-width:0;text-align:center;padding:14px 8px;background:white;border-radius:16px;border:1px solid #bcd7ef}
+.cryer-card h3 {font-size:26px;margin:0;color:#113e73}
+.cryer-card p {margin:6px 0 12px}
+.cryer-card img {width:100%;height:245px;object-fit:contain}
+.cryer [hidden] {display:none}
+.cryer > button {display:block;margin-top:14px}
+.model150{background:#edf7ff;border:1px solid #b3d5ef;border-radius:18px;padding:16px;margin:16px 0;color:#133e68}.model150 h3{margin:0 0 12px;font-size:18px}.model150 article{background:#fff;border:1px solid #c8dff3;border-radius:14px;padding:14px;margin:8px 0}.model150 article strong{font-size:25px;color:#07569c}.model150 h4{font-size:16px;margin:5px 0}.model150 p{font-size:13px;margin:8px 0;line-height:1.65}.model150 a.btn{display:inline-flex;align-items:center;text-decoration:none;min-height:44px;max-width:100%;white-space:normal}.model150 .actions{flex-wrap:wrap}
+.model-current{margin-left:10px;vertical-align:middle}.model150 article{overflow-wrap:anywhere}
+
+.iso166 h2{font-size:22px;line-height:1.45;margin:0 0 10px}.iso166 label{display:block;font-weight:700;font-size:14px;margin:12px 0 5px}.iso166-search{display:flex;gap:8px;align-items:center}.iso166-search input{min-width:0;flex:1;border:1px solid #b6d7ed;border-radius:12px;background:#fff;padding:12px;color:#173e64;font:inherit}.iso166 table{width:100%;border-collapse:collapse;font-size:15px;line-height:1.4}.iso166 th,.iso166 td{padding:9px 5px;border-bottom:1px solid #d9e7f3;text-align:left}.iso166 thead{background:#e5f2ff}.iso166 td small{font-size:11px;color:#4b6681}.iso166-swatch{display:inline-block;width:19px;height:19px;border:1px solid #7c8d9e;border-radius:50%;vertical-align:middle;margin-right:6px}.iso166 .info{margin-top:14px}.iso166 .actions{flex-wrap:wrap}.iso166 a.btn{display:inline-block;white-space:normal;text-decoration:none}
+.taper167 select{width:100%;padding:12px;border:1px solid #b6d7ed;background:white;color:#173e64;border-radius:12px;font:inherit}.taper167 svg{display:block;width:100%;max-width:540px;margin:8px auto;background:#f1f8ff;border:1px solid #d3e6f7;border-radius:12px}.taper167 h3{margin:14px 0 6px;font-size:17px}.taper167 table{font-variant-numeric:tabular-nums}.taper167 th,.taper167 td{padding:9px 3px}.taper167 .info{line-height:1.65}
+.endo-hub h2{font-size:23px;margin:0 0 7px}.endo-hub h3{font-size:17px;margin:22px 0 10px}.endo-hub-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:10px}.endo-hub-card{display:flex;align-items:center;gap:12px;text-align:left;width:100%;min-height:76px;padding:13px;border:1px solid #c4def3;border-radius:15px;background:#f6fbff;color:#12436d;font:inherit;cursor:pointer}.endo-hub-card>span:nth-child(2){flex:1;min-width:0}.endo-hub-card strong,.endo-hub-card small{display:block;white-space:normal;overflow-wrap:anywhere}.endo-hub-card strong{font-size:16px}.endo-hub-card small{font-size:13px;color:#4d7191;margin-top:4px}.endo-hub-icon{font-size:25px;background:#e4f2ff;padding:9px;border-radius:12px;flex:none}.endo-hub-card:focus-visible,.endo-hub-entry:focus-visible{outline:3px solid #0876d9;outline-offset:2px}.endo-hub-entry{min-height:44px}
+
+.motion173 h2{font-size:22px;margin:0 0 10px}.motion173 h3{font-size:17px;margin:15px 0 8px}.motion173-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:12px}.motion173-grid article{padding:14px;border:1px solid #c6dff2;border-radius:16px;background:#f5faff;min-width:0}.motion173-grid svg{display:block;width:100%;max-width:250px;margin:auto}.motion173-grid p{font-size:14px}.motion173-grid .btn,.motion173 .actions .btn{white-space:normal;min-height:44px}.motion173 .actions{flex-wrap:wrap}.motion173-rotor{transform-origin:110px 65px;animation-play-state:paused}.motion173-cont{animation:motion173spin 2.6s linear infinite paused}.motion173-recip{animation:motion173back 2.6s ease-in-out infinite paused}.motion173-playing .motion173-rotor{animation-play-state:running}@keyframes motion173spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}@keyframes motion173back{0%,100%{transform:rotate(-45deg)}50%{transform:rotate(95deg)}}.motion173-options{display:grid;gap:8px}.motion173-options button{min-height:44px;white-space:normal;text-align:left}.motion173-options .motion173-correct{background:#e4f6ec;border-color:#65aa85;color:#145c37}.motion173 #motion173-feedback .info{margin-top:12px}.motion173 .info p{line-height:1.6}
+</style><style>.irr175-card{padding:14px;border:1px solid #c4def3;border-radius:15px;background:#f5faff;min-width:0;overflow-wrap:anywhere}.irr175-card .actions{flex-wrap:wrap}.irr175-card .btn{white-space:normal;min-height:44px}.irr175-compare{margin-top:22px}.seal175-q{margin:10px 0}.seal175-feedback{margin-top:10px;color:#17446a;font-size:14px}.seal175-good{background:#e0f4e9!important;border-color:#65aa85!important;color:#145c37!important}.seal175-bad{background:#fce8e5!important;border-color:#b87972!important;color:#842b25!important}</style><style>.prep182a progress{display:block;width:100%;height:16px;margin:12px 0;accent-color:#177ac0}.prep182a-grid{margin-top:14px}.prep182a-group h3{margin:0 0 12px}.prep182a-group .check-box{display:flex;align-items:flex-start;gap:10px;min-height:48px;line-height:1.6;margin:5px 0;padding:8px;background:#ffffffb0;border-radius:10px}.prep182a-group input{flex:none;width:22px;height:22px;accent-color:#177ac0}.prep182a-group .btn{margin-top:8px}.prep182a .actions{flex-wrap:wrap}</style><style>.prep182b-topline{flex-wrap:wrap}.prep182b-return{min-height:44px;max-width:100%;white-space:normal;font-weight:700;border-color:#8bbde6!important;color:#07569c!important}.prep182b-return:focus-visible{outline:3px solid #1674bc;outline-offset:2px}</style></head>
+<body>
+<div class="shell"><header id="header"></header><main id="main"></main></div>
+<nav class="bottom" id="nav" aria-label="เมนูหลัก"></nav><div id="toast" role="status"></div>
+<div class="vejdanta-splash" aria-hidden="true"><img src="./icon-192.png?v=119-blue-restore-1" alt=""/><strong>VEJDANTA</strong><small>เวชทันตะ · สารานุกรมการเรียนรู้ทางทันตกรรม</small><span class="vej-demo">DEMO · Ver. 1.8.6</span></div>
+<script src="./vejdanta-local-v161.js?v=1611"></script>
+<script src="./vejdanta-data-v186.js?v=1861"></script>
+<script src="./vejdanta-fallback-v111.js?v=1111"></script>
+<script src="./vejdanta-app-v186.js?v=1861"></script>
+<script src="./vejdanta-review-v159.js?v=1591"></script>
+<script src="./vejdanta-stock-v159.js?v=1591"></script>
+<script src="./vejdanta-monthly-v159.js?v=1591"></script>
+<script src="./vejdanta-references-v159.js?v=1591"></script>
+<script src="./vejdanta-editor-v159.js?v=1591"></script>
+<script src="./vejdanta-editorial-review-v159.js?v=1591"></script>
+<script src="./vejdanta-images-v159.js?v=1591"></script>
+<script src="./vejdanta-image-readiness-v127.js?v=1271"></script>
+<script src="./vejdanta-image-review-v159.js?v=1591"></script>
+<script src="./vejdanta-image-evidence-v159.js?v=1591"></script>
+<script src="./vejdanta-question-bank-v159.js?v=1591"></script>
+<script src="./vejdanta-learning-v159.js?v=1591"></script>
+<script src="./vejdanta-smart-review-v159.js?v=1591"></script>
+<script src="./vejdanta-goals-v159.js?v=1591"></script>
+<script src="./vejdanta-achievements-v159.js?v=1591"></script>
+<script src="./vejdanta-handpiece-repair-v159.js?v=1591"></script>
+<script src="./vejdanta-backup-v186.js?v=1861"></script>
+<script src="./vejdanta-offline-v186.js?v=1861"></script>
+<script src="./vejdanta-identity-v161.js?v=1611"></script>
+<script src="./vejdanta-health-v161.js?v=1611"></script>
+</body>
+</html>
