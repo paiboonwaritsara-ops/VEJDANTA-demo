@@ -1,7 +1,8 @@
-VEJDANTA v1.8.9 | Endodontic Surgical Instruments
-ฐาน v1.8.8 | 157 รายการ | 19 คู่มือ
-แตก ZIP อัปโหลด 9 ไฟล์ที่ root ของ main ไม่ลบไฟล์เดิม
-เปิด preview189.html?v=1.8.9
-เพิ่ม MM8, JETip, MBP-PLG1, MAP System Surgical, MBP-C1
-ภาพแผนผังเพื่อการเรียนรู้ รอตรวจทานทางคลินิก
-Commit: Add VEJDANTA v1.8.9 endodontic surgical instruments
+VEJDANTA v1.9.5 — Dental Extraction Forceps Catalog
+ฐาน v1.9.4 · 167 รายการ (เพิ่ม 5 รุ่น) · ศูนย์เรียนรู้เดิมทั้งสองสาขา
+เพิ่ม F18L, F18R, F23XS, F65, F222 พร้อม REF และภาพสัญลักษณ์ ไม่ใช่ภาพถ่ายหรือคู่มือหัตถการ
+แตก ZIP และอัปโหลดทั้ง 9 ไฟล์ที่ root/main โดยไม่ลบไฟล์เก่า
+เปิด preview195.html?v=1.9.5 หลัง Pages อัปเดต
+สารานุกรม > เรียนรู้ศัลยกรรมช่องปาก > คีมถอนฟัน Forceps
+ตรวจการค้นหา REF, รายละเอียด, ปุ่มย้อนกลับหน้าเตรียมงาน, ข้อมูลโปรไฟล์ และศูนย์รักษารากฟันเดิม
+Commit: Add VEJDANTA v1.9.5 dental extraction forceps catalog
