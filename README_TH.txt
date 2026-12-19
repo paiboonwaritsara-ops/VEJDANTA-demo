@@ -1,8 +1,7 @@
-VEJDANTA v2.0.22 | Q-03C Deep Knowledge Expansion
-ฐาน v2.0.21 · สำรอง JSON ก่อนติดตั้ง · อัปโหลด 8 ไฟล์ใน root main ไม่ลบไฟล์เดิม
-บันทึกเชิงลึกใหม่ 40 รายการ: ds_irrigation_needle, chlorcid_naocl, ultradent_edta, ceraseal_meta, ultracal_xs, metapaste_plus, metapex_plus, mta_angelus, biodentine_septodont, hfg_clamp_2, hfg_clamp_9, hfg_clamp_8a, hfg_clamp_14a, hfg_clamp_12a, hfg_clamp_13a, hfg_clamp_w8a, hfg_clamp_w14a, sm_handle3, sm_blade15, sm_blade15c, hfg_buser6, hfg_sr2, hfg_cl866, zepf_luer4232415, hfg_rbl90, hfg_bf52, hfg_aspfr8, pf_gelfoam_dental, eth_surgicel_original, integra_collaplug0102, tricol_hemcon_pro, sept_alveogyl, hfg_syrcw, sept_aspiject, sept_01n1271, sept_01n1272, sept_cookwaite, nsk_xsg65l, nsk_xsg20l, nsk_zsg45l
-สารานุกรม 300 · อ้างอิง 300 · คู่มือ 300 · บันทึกเชิงลึก 230/300 (76.7%) · ยังขาด 70 · IFU ยืนยัน 0
-เปิด preview2022.html?v=2.0.22 หลัง Pages เผยแพร่
-ตรวจ CeraSeal, Metapaste/Metapex, W8A/8A, RBL90, GELFOAM, X-SG20L, แถบ Q-03, โปรไฟล์และรายการโปรด
-บันทึกเรียบเรียงจากข้อมูลเดิม แหล่งเดิมสำหรับตรวจสอบต่อ ไม่ได้เปิดตรวจแหล่งใหม่ ไม่ใช่ IFU หรือการรับรองทางคลินิก
-ตรวจ Node ฐานข้อมูลและเรนเดอร์ฟังก์ชันจริง ไม่ได้ทดสอบแอปเต็มหรือออฟไลน์บน iPad จริง
+VEJDANTA v2.0.23 | Q-03D Deep Knowledge Expansion
+ฐาน v2.0.22 · สำรอง JSON · อัปโหลด 8 ไฟล์ใน root main ไม่ลบไฟล์เดิม
+บันทึกใหม่ 40 รายการ: nsk_sgl80m, nsk_y900113, hfg_h4, hfg_h3, hfg_mp54, hfg_pt1x, hfg_smb, hfg_mal1, hfg_cbfl214, hfg_ppbuser12x, hfg_crw1, hfg_crw2, hfg_crsa, hfg_rsmid1, hfg_sr50, hfg_sr8, hfg_sr9, hfg_cro2, hfg_tp41, hfg_tp42, hfg_tpg1, hfg_tp5091, hfg_s9, hfg_s14scx, hfg_s16scx, hfg_s20scx, hfg_aspb1, hfg_aspb2, hfg_aspb3, hfg_aspct4, hfg_aspct4w, hfg_aspch, hfg_aspa, hfg_aspy, hfg_cl846, hfg_cl856, hfg_cl876, hfg_cl88, hfg_pdonos, hfg_p2
+สารานุกรม 300 · อ้างอิง 300 · คู่มือ 300 · บันทึก 270/300 (90%) · ขาด 30 · IFU ยืนยัน 0
+เปิด preview2023.html?v=2.0.23 หลัง Pages เผยแพร่
+ตรวจ H4/H3, CRW1/CRW2, TP41/TP42, S16SCX/S20SCX, ASPCT4/ASPCT4W/ASPCH, CL88, SGL80M, แถบ Q-03, โปรไฟล์และรายการโปรด
+บันทึกเรียบเรียงจากฐานและแหล่งเดิม ไม่ได้เปิดตรวจแหล่งใหม่ ไม่ใช่ IFU หรือการรับรองทางคลินิก
