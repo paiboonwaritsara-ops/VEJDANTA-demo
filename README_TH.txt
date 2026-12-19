@@ -1,7 +1,7 @@
-VEJDANTA v2.0.16 | Q-02B Learning Guide Coverage
-ฐาน v2.0.15 · สำรอง JSON ก่อนติดตั้ง · อัปโหลด 8 ไฟล์ใน root main ไม่ลบไฟล์เดิม
+VEJDANTA v2.0.17 | Q-02C Learning Guide Coverage
+ฐาน v2.0.16 · สำรอง JSON ก่อนติดตั้ง · อัปโหลด 8 ไฟล์ใน root main ไม่ลบไฟล์เดิม
 เพิ่มคู่มือ 40 รายการจากข้อมูลเดิม เน้นการจำแนก การจัดเตรียม และตรวจสอบ ไม่ใช่การรับรอง IFU หรือแนวทางทำหัตถการ
-สารานุกรม 300 · อ้างอิง 300 · คู่มือ 215 · ยังขาด 85 · บันทึกเชิงลึก 110 · IFU ยืนยัน 0
-เปิด preview2016.html?v=2.0.16 หลัง Pages เผยแพร่
-ตรวจ Surgical Suction Tip, Endodontic Ruler, Molt #9 P96, Iris S17/S18, Gracey 11/12, WaveOne Gold Primary, Paper Points และคู่มือเดิม Round Bur
+สารานุกรม 300 · อ้างอิง 300 · คู่มือ 255 · ยังขาด 45 · บันทึกเชิงลึก 110 · IFU ยืนยัน 0
+เปิด preview2017.html?v=2.0.17 หลัง Pages เผยแพร่
+ตรวจ AH Plus, CeraSeal, RDCMW8AX, X-Smart Pro+, Root ZX mini, Endo-Z, Retreatment D1-D3, Gutta-Smart Pack/Flow และคู่มือเดิม Round Bur
 PATCH ไม่รวมไฟล์ฐานเดิมทั้งหมด · ทดสอบ Node ฐานข้อมูลและฟังก์ชันแสดงคู่มือ ไม่ได้ทดสอบแอปเต็มหรือออฟไลน์บน iPad จริง
