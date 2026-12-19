@@ -1,8 +1,8 @@
-VEJDANTA v2.0.21 | Q-03B Deep Knowledge Expansion
-ฐาน v2.0.20 · สำรอง JSON ก่อนติดตั้ง · อัปโหลด 8 ไฟล์ใน root main ไม่ลบไฟล์เดิม
-บันทึกเชิงลึกใหม่ 40 รายการ: sickle, lindemann_bur, heidbrink_root_pick, adson_pliers, rongeur, bone_file, surgical_bur_bone, surgical_bur_tooth, minnesota_crm, molt9_p96, adson_tp43, rongeur_rbl45, bone_file_bf45, austin_tra2, prichard_ppr3s6, needle_nhmh, needle_nhm, iris_s17, iris_s18, forceps_f150, forceps_f151, gracey_78_xe2, gracey_1112_xe2, gracey_1314_xe2, probe_unc15, probe_who, probe_nabers_2n, mani_kfile25, mani_hfile25, mani_reamer25, ptgold_f2, wog_primary, proglider_16, wog_gp, wog_paper, mani_finger_spreader, hfg_rcp40, ahplus_sealer, irrigation_syringe, navitip_sideport
-สารานุกรม 300 · อ้างอิง 300 · คู่มือ 300 · บันทึกเชิงลึก 190/300 · ยังขาด 110 · IFU ยืนยัน 0
-เปิด preview2021.html?v=2.0.21 หลัง Pages เผยแพร่
-ตรวจบันทึก Lindemann, Molt P96, F150/F151, Gracey 11/12, WaveOne Gold Primary, แถบ Q-03 63.3%, ข้อมูลโปรไฟล์และรายการโปรด
-บันทึกเรียบเรียงจากข้อมูลเดิม แหล่งอ้างอิงเดิมเพื่ออ่านต่อ ไม่ได้เปิดตรวจแหล่งใหม่ ไม่ใช่ IFU หรือการรับรองทางคลินิก
-PATCH ไม่รวมไฟล์ฐานเก่าทั้งหมด · ตรวจ Node ฐานข้อมูลและเรนเดอร์ฟังก์ชันจริง ไม่ได้ทดสอบแอปเต็มหรือออฟไลน์บน iPad จริง
+VEJDANTA v2.0.22 | Q-03C Deep Knowledge Expansion
+ฐาน v2.0.21 · สำรอง JSON ก่อนติดตั้ง · อัปโหลด 8 ไฟล์ใน root main ไม่ลบไฟล์เดิม
+บันทึกเชิงลึกใหม่ 40 รายการ: ds_irrigation_needle, chlorcid_naocl, ultradent_edta, ceraseal_meta, ultracal_xs, metapaste_plus, metapex_plus, mta_angelus, biodentine_septodont, hfg_clamp_2, hfg_clamp_9, hfg_clamp_8a, hfg_clamp_14a, hfg_clamp_12a, hfg_clamp_13a, hfg_clamp_w8a, hfg_clamp_w14a, sm_handle3, sm_blade15, sm_blade15c, hfg_buser6, hfg_sr2, hfg_cl866, zepf_luer4232415, hfg_rbl90, hfg_bf52, hfg_aspfr8, pf_gelfoam_dental, eth_surgicel_original, integra_collaplug0102, tricol_hemcon_pro, sept_alveogyl, hfg_syrcw, sept_aspiject, sept_01n1271, sept_01n1272, sept_cookwaite, nsk_xsg65l, nsk_xsg20l, nsk_zsg45l
+สารานุกรม 300 · อ้างอิง 300 · คู่มือ 300 · บันทึกเชิงลึก 230/300 (76.7%) · ยังขาด 70 · IFU ยืนยัน 0
+เปิด preview2022.html?v=2.0.22 หลัง Pages เผยแพร่
+ตรวจ CeraSeal, Metapaste/Metapex, W8A/8A, RBL90, GELFOAM, X-SG20L, แถบ Q-03, โปรไฟล์และรายการโปรด
+บันทึกเรียบเรียงจากข้อมูลเดิม แหล่งเดิมสำหรับตรวจสอบต่อ ไม่ได้เปิดตรวจแหล่งใหม่ ไม่ใช่ IFU หรือการรับรองทางคลินิก
+ตรวจ Node ฐานข้อมูลและเรนเดอร์ฟังก์ชันจริง ไม่ได้ทดสอบแอปเต็มหรือออฟไลน์บน iPad จริง
