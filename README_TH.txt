@@ -1,4 +1,8 @@
-VEJDANTA v2.0.35 Q-05E
-ติดตั้งต่อจาก v2.0.34 อัปโหลด 6 ไฟล์ ไม่ลบไฟล์เก่า สำรอง JSON และ JPEG แยก
-คิวที่เหลือรวมเครื่องมือทั่วไปที่ไม่ระบุผู้ผลิต พบ IFU 2 ตำรา หน้าค้น IFU 4 ตำรา หน้าผลิตภัณฑ์ 2 ตำรา ยังไม่ยืนยันฉลากจริงหรือฉบับสำหรับไทย
-Commit: Add VEJDANTA v2.0.35 Q-05E other manufacturer document audit
+VEJDANTA v2.0.36 Q-05F · IFU evidence coverage
+ติดตั้งต่อจาก v2.0.35 อัปโหลด 6 ไฟล์ที่ราก repo main
+สรุปหลักฐานจากฐานเดิมแบบไม่ซ้ำ พร้อมตัวกรอง 6 ระดับและกล่องงานค้าง
+ไม่เพิ่มการรับรอง IFU ไม่แก้ข้อมูลผู้ใช้หรือฐานหลัก ไม่ค้นเอกสารใหม่
+สำรอง JSON และ JPEG แยกกันก่อนอัปเดต
+ภารกิจ Q-04D ถ่ายภาพจริงยังรอตรวจรับ
+ทดสอบ https://paiboonwaritsara-ops.github.io/VEJDANTA-demo/preview2036.html?v=2.0.36
+Commit: Add VEJDANTA v2.0.36 Q-05F IFU evidence coverage and pending review summary
