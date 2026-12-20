@@ -1,4 +1,5 @@
-VEJDANTA v2.0.39 · Q-06C
-ติดตั้งต่อจาก v2.0.38 สำรอง JSON และ JPEG แยกก่อน อัปโหลดทั้ง 8 ไฟล์ใน main คงไฟล์เดิมทั้งหมด
-เพิ่ม 20 รุ่น HuFriedyGroup: Crown Remover 7, Cord Packer 6, Waxing Instrument 7 · อ้างอิงหน้าผลิตภัณฑ์ ไม่ใช่ IFU ยืนยันรุ่นจริง
-360/400 ตำรา · รักษา ID และข้อมูลโปรไฟล์เดิม · รอตรวจรับ iPad และกล้องจริง
+VEJDANTA v2.0.40 · Q-06D
+ติดตั้งต่อจาก v2.0.39 ที่ผ่านตรวจรับ: สำรอง JSON และ JPEG แยกก่อน อัปโหลดไฟล์ทั้ง 8 ไฟล์ไปยัง main โดยคงไฟล์ฐานเก่าไว้
+เพิ่มทันตกรรมบูรณะ 20 รุ่น (Composite 8, Burnisher 7, Excavator 5) · 380/400 ตำรา · IFU ยังไม่ยืนยัน · รอตรวจรับ iPad และกล้องจริง
+Commit: Add VEJDANTA v2.0.40 Q-06D restorative expansion to 380 instruments
+Test: https://paiboonwaritsara-ops.github.io/VEJDANTA-demo/preview2040.html?v=2.0.40
